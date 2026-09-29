@@ -1,26 +1,505 @@
 @import "tailwindcss";
 
+/* ============================================================
+   thaha — design tokens
+   Editorial-paper base, one signal vermilion, sentiment greens/reds.
+   ============================================================ */
+
+@theme {
+  --font-display: var(--font-archivo);
+  --font-sans: var(--font-archivo);
+  --font-serif: var(--font-instrument);
+  /* The JetBrains Mono family variable is injected by next/font on <html>.
+     It must NOT be named --font-mono here: this @theme block emits
+     `--font-mono: var(--font-mono)` on :root, which is a self-reference that
+     cycles to invalid and silently drops every mono surface back to
+     Tailwind's ui-monospace stack. */
+  --font-jetbrains: var(--font-mono-family);
+
+  /* paper / ink neutrals (light) */
+  --color-paper: #f1ede3;
+  --color-paper-2: #e9e4d7;
+  --color-surface: #f8f5ee;
+  --color-ink: #1a1510;
+  --color-ink-2: #403a30;
+  /* Text-weight values. Every colour used for type is checked against the
+     three light surfaces (paper, surface, paper-2) and the three dark ones
+     (night, night-2, night-3) for >= 4.5:1. The dark-mode overrides live in
+     the `html.dark` block below, because the same token has to get LIGHTER on
+     a dark background — one value cannot serve both. */
+  --color-mut: #665e50; /* 5.04:1 on paper */
+  --color-line: #d8d1c0;
+  --color-line-2: #c9c1ac;
+  --color-hair: #e3ddcc;
+
+  /* signature signal — the one accent. Kept as a deep vermilion rather than a
+     bright orange: it doubles as body-link text on paper, where the original
+     #e8421a managed only 3.44:1. */
+  --color-signal: #b8330e; /* 4.70:1 on paper, 5.9:1 with paper text on it */
+  --color-signal-bright: #e8421a; /* fills/accents only — never body text */
+  --color-signal-deep: #8f2408;
+  --color-signal-soft: #f7d9cd;
+
+  /* sentiment */
+  --color-good: #22663e;
+  --color-good-deep: #194c2d;
+  --color-good-bright: #2e7d4f;
+  --color-bad: #a82d19;
+  --color-bad-bright: #c23922;
+  --color-mixed: #6f561f;
+  --color-neutral: #67604f;
+
+  /* dark */
+  --color-night: #100d09;
+  --color-night-2: #171310;
+  --color-night-3: #221c15;
+  --color-cream: #ece5d8;
+  --color-cream-2: #b9b0a0;
+
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  --shadow-lift: 0 1px 0 rgba(26, 21, 16, 0.06), 0 12px 32px -12px rgba(26, 21, 16, 0.18);
+  --shadow-pop: 0 2px 6px rgba(26, 21, 16, 0.1), 0 24px 60px -20px rgba(26, 21, 16, 0.28);
+
+  --tracking-microlabel: 0.14em;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@theme {
+  --breakpoint-xs: 30rem;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: var(--color-paper);
+  --fg: var(--color-ink);
+  --line: var(--color-line);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Dark-mode token overrides. These must sit on a class selector so they beat
+   the `:root` declarations Tailwind emits from @theme regardless of layer
+   order. Each value is the same hue, re-stepped for a dark background. */
+html.dark {
+  --bg: var(--color-night);
+  --fg: var(--color-cream);
+  --line: rgba(236, 229, 216, 0.14);
+  --color-mut: #c2b9a8; /* 8.67:1 on night */
+  --color-signal: #ff7a4d; /* 6.54:1 on night */
+  --color-signal-soft: rgba(232, 66, 26, 0.18);
+  --color-good: #5fc98a; /* 8.20:1 */
+  --color-good-deep: #3f9e66;
+  --color-bad: #f08573; /* 6.67:1 */
+  --color-mixed: #d9b862; /* 8.82:1 */
+  --color-neutral: #a8a091; /* 6.51:1 */
+  --color-line: rgba(236, 229, 216, 0.16);
+  --color-line-2: rgba(236, 229, 216, 0.24);
+  --color-hair: rgba(236, 229, 216, 0.1);
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  /* Anchored sections must clear the sticky nav, and the browser must not
+     auto-apply its own focus ring on top of :focus-visible below. */
+  scroll-padding-top: 6rem;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-feature-settings: "ss01" on, "ss02" on;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  /* Never let a long unbroken token (a URL, a program slug) force a
+     horizontal scrollbar on a phone. */
+  overflow-wrap: break-word;
+}
+
+/* subtle grain over everything */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.26'/%3E%3C/svg%3E");
+}
+html.dark .grain::after {
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
+}
+
+::selection {
+  background: var(--color-signal-bright);
+  color: #fff8f2;
+}
+
+/* One focus treatment for the whole site. `outline` is used rather than
+   `box-shadow` so it follows border-radius on every surface, and it is never
+   removed — only restyled. */
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/* Dark surfaces need a brighter ring, since the light one loses against ink. */
+html.dark :focus-visible {
+  outline-color: var(--color-signal);
+}
+/* Form controls get an explicit ring too: several UA stylesheets drop it. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[contenteditable]:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 1px;
+}
+
+/* ============================================================
+   Reusable editorial utilities
+   ============================================================ */
+
+.microlabel {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* 0.6875rem (11px) rendered at ~8.8px effective on some mobile DPRs.
+     0.72rem keeps the microlabel voice and clears the legibility floor. */
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-mut);
+  font-weight: 500;
+}
+html.dark .microlabel {
+  color: var(--color-cream-2);
+}
+
+/* the big editorial headline */
+.display-1 {
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 0.88;
+  font-size: clamp(2.6rem, 8.4vw, 7.2rem);
+}
+.display-2 {
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  font-size: clamp(1.9rem, 4.6vw, 3.9rem);
+}
+.display-3 {
+  font-family: var(--font-display);
+  font-stretch: 104%;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  font-size: clamp(1.3rem, 2.8vw, 2.1rem);
+}
+
+/* serif italic annotation — the margin-note voice */
+.note {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: var(--color-mut);
+}
+
+/* dotted leader row (magazine TOC style) */
+.leader {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.leader > .leader-label {
+  white-space: nowrap;
+}
+.leader > .leader-dots {
+  flex: 1;
+  border-bottom: 1.5px dotted var(--line);
+  transform: translateY(-3px);
+  min-width: 1rem;
+}
+
+.asterisk {
+  color: var(--color-signal);
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* data rows with label/value split */
+.datarow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  padding-block: 0.65rem;
+  justify-content: space-between;
+}
+
+/* hairline rules */
+.hair {
+  border-color: var(--line);
+}
+
+/* ticker marquee */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track {
+  animation: ticker 42s linear infinite;
+}
+html.dark .ticker-track {
+  animation-duration: 48s;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+.pulse-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  animation: rise 0.6s var(--ease-out-expo) both;
+}
+
+@keyframes marqueeshadow {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+.wobble:hover .note-wobble {
+  animation: marqueeshadow 0.5s ease-in-out;
+}
+
+/*
+ * Route transition. This used to be a `motion.div` in the root template, which
+ * pulled the whole animation runtime (~135 KB raw) into the first load of every
+ * page — including static pages with no animation at all. A CSS keyframe does
+ * the same thing for zero bytes of JavaScript.
+ */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.page-enter {
+  animation: page-enter 0.35s var(--ease-out-expo) both;
+}
+
+/* Search dialog enter/exit, also formerly owned by the animation runtime. */
+@keyframes palette-scrim {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes palette-panel {
+  from { opacity: 0; transform: translateY(-12px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.palette-scrim {
+  animation: palette-scrim 0.15s ease-out both;
+}
+.palette-panel {
+  animation: palette-panel 0.18s var(--ease-out-expo) both;
+}
+@keyframes palette-scrim-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes palette-panel-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-8px) scale(0.99); }
+}
+.palette-scrim-out {
+  animation: palette-scrim-out 0.12s ease-in both;
+}
+.palette-panel-out {
+  animation: palette-panel-out 0.12s ease-in both;
+}
+
+/* scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-2);
+  border-radius: 8px;
+  border: 2px solid var(--bg);
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #3a3229;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-2) transparent;
+}
+html.dark * {
+  scrollbar-color: #3a3229 transparent;
+}
+
+/* horizontal snap scroller */
+.snapx {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.snapx > * {
+  scroll-snap-align: start;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Visible only to assistive tech, and to focusable elements that need to
+   become visible on focus. Used by the skip link and icon-only controls. */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  transition: transform 0.18s var(--ease-out-expo);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ============================================================
+   Editorial Zine & Playful UI Utilities
+   ============================================================ */
+
+.stamp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid currentColor;
+  box-shadow: 1.5px 1.5px 0 currentColor;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.stamp-badge:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2.5px 2.5px 0 currentColor;
+}
+
+.tape-strip {
+  position: relative;
+}
+.tape-strip::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 52px;
+  height: 16px;
+  background: rgba(220, 210, 190, 0.65);
+  border-left: 2px dashed rgba(26, 21, 16, 0.15);
+  border-right: 2px dashed rgba(26, 21, 16, 0.15);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  z-index: 10;
+}
+html.dark .tape-strip::before {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.highlighter {
+  background: linear-gradient(120deg, rgba(232, 66, 26, 0.15) 0%, rgba(232, 66, 26, 0.22) 100%);
+  padding: 0.05em 0.3em;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.zine-card {
+  position: relative;
+  transition: transform 0.2s var(--ease-out-expo), box-shadow 0.2s var(--ease-out-expo), border-color 0.2s ease;
+}
+.zine-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+@keyframes pop-fade {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-pop {
+  animation: pop-fade 0.2s var(--ease-out-expo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ticker-track,
+  .pulse-dot,
+  .rise,
+  .page-enter,
+  .palette-scrim,
+  .palette-panel,
+  .palette-scrim-out,
+  .palette-panel-out,
+  .wobble:hover .note-wobble {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  /* motion/react drives transforms in JS and ignores the duration overrides
+     above, so every animated component ALSO has to gate on useReducedMotion().
+     This is the CSS backstop for anything that slips through. */
+  [data-motion="fade"],
+  [data-motion="rise"] {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }
