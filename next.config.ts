@@ -44,6 +44,7 @@ const csp = buildCsp();
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  allowedDevOrigins: ["*.monkeycode-ai.live"],
 
   async headers() {
     return [

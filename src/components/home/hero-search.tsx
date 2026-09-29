@@ -29,7 +29,7 @@ export function HeroSearch() {
 
   return (
     <div className="relative">
-      <div className="absolute left-5 top-1/2 z-10 -translate-y-1/2 text-mut">
+      <div className="absolute left-5 top-1/2 z-10 -translate-y-1/2 text-lichen-sage">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.2-3.2" />
@@ -37,18 +37,18 @@ export function HeroSearch() {
       </div>
       <SearchPalette ref={paletteRef} variant="bar" enableShortcut />
       {/* rotated example hints below the field */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-mut">
-        <span className="font-mono text-[0.62rem] uppercase tracking-widest">Try</span>
+      <div className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-pale-fern">
+        <span className="text-[12px] font-medium uppercase tracking-[0.08em]">Try</span>
         {EXAMPLES.map((e, i) => (
           <span key={e} className="flex items-center gap-2">
-            {i > 0 && <span className="text-line dark:text-white/10">·</span>}
+            {i > 0 && <span className="text-lichen-sage/50">·</span>}
             <button
               type="button"
               onClick={() => paletteRef.current?.open(e)}
               className={
                 i === index
-                  ? "font-medium text-ink underline decoration-signal decoration-2 underline-offset-4 dark:text-cream"
-                  : "text-mut hover:text-ink dark:hover:text-cream"
+                  ? "font-medium text-pure-white underline decoration-electric-sprout decoration-2 underline-offset-4"
+                  : "text-pale-fern hover:text-pure-white"
               }
             >
               {e}
@@ -59,8 +59,8 @@ export function HeroSearch() {
 
       {/* Quick discovery vibe pills */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[0.6rem] uppercase tracking-widest text-signal font-semibold">
-          ⚡ Quick Radar:
+        <span className="text-[12px] font-medium uppercase tracking-[0.08em] text-electric-sprout">
+          Quick radar
         </span>
         {[
           { label: "🔥 Pulchowk vs KU", query: "pulchowk" },
@@ -74,7 +74,7 @@ export function HeroSearch() {
             key={pill.label}
             type="button"
             onClick={() => paletteRef.current?.open(pill.query)}
-            className="rounded-pill border border-line bg-paper/80 px-2.5 py-1 text-xs text-ink/80 transition-all hover:border-signal hover:bg-signal/10 hover:text-signal dark:border-white/12 dark:bg-night-2/80 dark:text-cream/80"
+            className="rounded-[20px] border border-lichen-sage/50 bg-transparent px-3 py-1 text-[12px] font-medium text-pale-fern transition-colors hover:border-electric-sprout hover:text-electric-sprout"
           >
             {pill.label}
           </button>

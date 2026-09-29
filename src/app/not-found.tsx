@@ -4,12 +4,12 @@ import { Asterisk, MicroLabel } from "@/components/design/primitives";
 export default function NotFound() {
   return (
     <main className="mx-auto flex w-full max-w-2xl grow flex-col justify-center px-4 py-24 sm:px-6">
-      <div className="border border-line bg-surface p-8 sm:p-12 dark:border-white/12 dark:bg-night-2">
+      <div className="rounded-[24px] border border-mist-green bg-bone-white p-8 sm:p-12 dark:border-onyx-olive dark:bg-night-2">
         <MicroLabel tone="signal">
           <Asterisk /> 404 · lost the trail
         </MicroLabel>
         <h1 className="display-3 mt-4">
-          Nothing on file <span className="italic font-display">here</span>
+          Nothing on file <span className="text-electric-sprout">here</span>
         </h1>
         <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/75 dark:text-cream/80">
           Every page on thaha points at a college, a program, a thread, or a
@@ -19,7 +19,7 @@ export default function NotFound() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href="/"
-            className="rounded-pill inline-flex items-center gap-2 bg-ink px-4 py-2 text-sm font-semibold text-paper transition-opacity hover:opacity-85 dark:bg-cream dark:text-night"
+            className="rounded-[28px] inline-flex items-center gap-2 bg-electric-sprout px-4 py-2 text-sm font-medium text-onyx-olive transition-opacity hover:opacity-90"
           >
             front desk →
           </Link>

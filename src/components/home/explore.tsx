@@ -24,10 +24,10 @@ function ChipGrid({
             href={href}
             className={
               tone === "program"
-                ? "rounded-pill border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-all hover:border-signal hover:text-signal dark:border-white/15 dark:bg-night-2 dark:text-cream dark:hover:border-signal"
+                ? "rounded-[28px] border border-mist-green bg-bone-white px-4 py-2 text-sm font-medium text-ink transition-all hover:border-electric-sprout hover:text-moss-shadow"
                 : tone === "place"
-                  ? "rounded-pill border border-ink bg-ink px-4 py-2 text-sm font-medium text-paper transition-colors hover:bg-signal dark:border-cream dark:bg-cream dark:text-night dark:hover:bg-signal dark:hover:text-paper"
-                  : "rounded-pill border border-dashed border-line px-4 py-2 text-sm text-ink/80 transition-colors hover:border-signal hover:text-signal dark:border-white/25 dark:text-cream/85"
+                  ? "rounded-[28px] bg-electric-sprout px-4 py-2 text-sm font-medium text-onyx-olive transition-opacity hover:opacity-90"
+                  : "rounded-[28px] border border-mist-green px-4 py-2 text-sm text-ink/80 transition-colors hover:border-electric-sprout hover:text-moss-shadow"
             }
           >
             {tone === "need" ? `#${it.label.toLowerCase()}` : it.label}
@@ -40,8 +40,8 @@ function ChipGrid({
 
 export function ExploreSection() {
   return (
-    <section className="border-b border-line dark:border-white/10">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
+    <section className="bg-pure-white">
+      <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 md:py-24">
         <SectionHead
           index="03"
           label="Explore"

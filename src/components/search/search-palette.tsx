@@ -213,7 +213,7 @@ export const SearchPalette = forwardRef<SearchPaletteHandle, SearchPaletteProps>
           aria-label="Search colleges, programs, universities"
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="grid size-9 place-items-center rounded-full border border-line text-ink/70 transition-all hover:border-ink hover:text-ink dark:border-white/15 dark:text-cream/80 dark:hover:border-cream"
+          className="grid size-9 place-items-center rounded-full border border-pale-fern/35 text-pale-fern transition-all hover:border-electric-sprout hover:text-electric-sprout"
         >
           <SearchIcon />
         </button>
@@ -223,7 +223,7 @@ export const SearchPalette = forwardRef<SearchPaletteHandle, SearchPaletteProps>
           onClick={() => openPalette()}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="flex w-full items-center gap-3 rounded-pill border border-line bg-surface px-4 py-3 text-left text-sm text-mut transition-all hover:border-ink/40 hover:text-ink dark:border-white/15 dark:bg-night-2 dark:text-cream-2 dark:hover:border-cream/40"
+          className="flex w-full items-center gap-3 rounded-[24px] border border-mist-green bg-pure-white px-4 py-3 text-left text-sm text-mut transition-all hover:border-electric-sprout hover:text-ink dark:border-pale-fern/30 dark:bg-forest-depths dark:text-pale-fern dark:hover:border-electric-sprout"
         >
           <SearchIcon />
           Search a college, course, city…
@@ -249,7 +249,7 @@ export const SearchPalette = forwardRef<SearchPaletteHandle, SearchPaletteProps>
               role="dialog"
               aria-modal="true"
               aria-label="Search"
-              className={`mx-auto flex max-h-[70vh] w-full max-w-2xl flex-col overflow-hidden rounded-md border border-line bg-paper shadow-pop dark:border-white/15 dark:bg-night-2 ${
+              className={`mx-auto flex max-h-[70vh] w-full max-w-2xl flex-col overflow-hidden rounded-[24px] border border-mist-green bg-paper shadow-pop dark:border-pale-fern/20 dark:bg-night-2 ${
                 open ? "palette-panel" : "palette-panel-out"
               }`}
             >

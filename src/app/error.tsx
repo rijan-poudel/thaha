@@ -19,10 +19,10 @@ export default function Error({
 
   return (
     <main className="mx-auto flex w-full max-w-2xl grow flex-col justify-center px-4 py-24 sm:px-6">
-      <div className="border border-line bg-surface p-8 sm:p-12 dark:border-white/12 dark:bg-night-2">
-        <p className="microlabel text-signal">✳ thaha · unexpected fault</p>
+      <div className="rounded-[24px] border border-mist-green bg-bone-white p-8 sm:p-12 dark:border-onyx-olive dark:bg-night-2">
+        <p className="microlabel text-electric-sprout">* thaha · unexpected fault</p>
         <h1 className="display-3 mt-4">
-          That render went <span className="italic font-display">sideways</span>
+          That render went <span className="text-electric-sprout">sideways</span>
         </h1>
         <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/75 dark:text-cream/80">
           We don&apos;t show a blank page when something hiccups — the error is
@@ -32,7 +32,7 @@ export default function Error({
           <button
             type="button"
             onClick={() => reset()}
-            className="rounded-pill inline-flex items-center gap-2 bg-ink px-4 py-2 text-sm font-semibold text-paper transition-opacity hover:opacity-85 dark:bg-cream dark:text-night"
+            className="rounded-[28px] inline-flex items-center gap-2 bg-electric-sprout px-4 py-2 text-sm font-medium text-onyx-olive transition-opacity hover:opacity-90"
           >
             retry the page
           </button>

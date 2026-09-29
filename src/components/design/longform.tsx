@@ -22,13 +22,13 @@ export function LongformHeader({
   updated?: string;
 }) {
   return (
-    <header className="border-b border-line bg-paper-2 dark:border-white/10 dark:bg-night-2">
+    <header className="bg-forest-depths text-pure-white">
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         <MicroLabel tone="signal">
           <Asterisk className="mr-1.5" /> {index} — {label}
         </MicroLabel>
         <h1 className="display-3 mt-2">{title}</h1>
-        <p className="mt-4 max-w-2xl text-[0.95rem] leading-relaxed text-ink/80 dark:text-cream/85">
+        <p className="mt-4 max-w-2xl text-[0.95rem] leading-relaxed text-pale-fern">
           {lede}
         </p>
         {updated ? (
@@ -104,7 +104,7 @@ export function CrossLinks({
 /** Consistent inline callout for "this is a demo" and similar disclaimers. */
 export function Callout({ children }: { children: React.ReactNode }) {
   return (
-    <aside className="rounded-sm border border-signal/30 bg-signal/5 px-4 py-3 text-sm leading-relaxed text-ink/80 dark:text-cream/85">
+    <aside className="rounded-[16px] border border-mist-green bg-sprout-wash px-4 py-3 text-sm leading-relaxed text-moss-shadow">
       {children}
     </aside>
   );

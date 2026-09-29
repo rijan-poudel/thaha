@@ -10,8 +10,8 @@ export function CompareInvite() {
   if (colleges.length < 2) return null;
 
   return (
-    <section className="border-b border-line dark:border-white/10">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
+    <section className="bg-pure-white">
+      <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 md:py-24">
         <SectionHead
           index="05"
           label="Compare"
@@ -31,10 +31,10 @@ export function CompareInvite() {
               <Link
                 key={c.id}
                 href={`/compare?colleges=${VS.join(",")}`}
-                className="group relative overflow-hidden border border-line bg-surface p-6 transition-colors hover:bg-paper-2 dark:border-white/12 dark:bg-night-2 dark:hover:bg-night-3"
+                className="group relative overflow-hidden rounded-[24px] border border-onyx-olive/15 bg-bone-white p-6 transition-colors hover:border-electric-sprout/50"
               >
                 {i === 0 && (
-                  <span className="absolute left-0 top-0 h-full w-1.5 bg-signal" aria-hidden />
+                  <span className="absolute left-0 top-0 h-full w-1.5 bg-electric-sprout" aria-hidden />
                 )}
                 <div className="mb-5 flex items-start justify-between gap-3">
                   <div>
@@ -56,7 +56,7 @@ export function CompareInvite() {
                   {/* a <span>, not a <button>: this whole card is one link, and
                       interactive content nested inside an <a> is invalid HTML
                       and unreachable for keyboard users. */}
-                  <span className="microlabel mt-3 block w-full border-t border-line pt-3 text-right text-signal group-hover:text-ink dark:group-hover:text-cream">
+                  <span className="microlabel mt-3 block w-full border-t border-mist-green pt-3 text-right text-electric-sprout group-hover:text-ink">
                     compare all {pulse.length} dimensions →
                   </span>
                 </ul>
@@ -65,7 +65,7 @@ export function CompareInvite() {
           })}
 
           <div className="hidden place-items-center lg:grid">
-            <span className="grid size-16 place-items-center rounded-full border border-line bg-paper font-display text-2xl font-extrabold text-ink dark:border-white/15 dark:bg-night-2 dark:text-cream">
+            <span className="grid size-16 place-items-center rounded-full bg-electric-sprout font-display text-2xl font-bold text-onyx-olive">
               vs
             </span>
           </div>

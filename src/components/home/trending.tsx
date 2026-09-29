@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 export function TrendingSection() {
   const max = Math.max(...TRENDING_QUESTIONS.map((t) => t.trending));
   return (
-    <section className="border-b border-line dark:border-white/10">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
+    <section className="bg-pure-white">
+      <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 md:py-24">
         <SectionHead
           index="01"
           label="Right now"
@@ -21,23 +21,19 @@ export function TrendingSection() {
           linkLabel="Open all discussions"
         />
 
-        <ol className="mt-8 grid gap-px overflow-hidden border border-line md:grid-cols-2 dark:border-white/10">
+        <ol className="mt-10 grid gap-4 md:grid-cols-2">
           {TRENDING_QUESTIONS.map((t, i) => {
             const heat = Math.round((t.trending / max) * 100);
             return (
               <li
                 key={t.id}
                 className={cn(
-                  "group relative overflow-hidden bg-surface transition-colors hover:bg-paper-2 dark:bg-night-2 dark:hover:bg-night-3",
-                  i % 2 === 1 && "md:border-l md:border-line dark:md:border-white/10",
-                  i >= 2 && "border-t border-line dark:border-white/10",
-                  i >= 2 && i % 2 === 1 && "md:border-t md:border-line dark:md:border-white/10",
-                  (i === 1 || i === 3) && "md:border-l md:border-line dark:md:border-white/10",
+                  "group relative overflow-hidden rounded-[24px] border border-onyx-olive/10 bg-bone-white transition-colors hover:border-electric-sprout/40",
                 )}
               >
                 <span
                   aria-hidden
-                  className="absolute inset-y-0 left-0 w-1 bg-signal opacity-0 transition-opacity group-hover:opacity-100"
+                  className="absolute inset-y-0 left-0 w-1 bg-electric-sprout opacity-0 transition-opacity group-hover:opacity-100"
                   style={{ opacity: heat < 40 ? 0 : 0.5 }}
                 />
                 <Link href={t.link ?? "/discussions"} className="flex min-h-[7.5rem] flex-col justify-between p-5">
@@ -57,7 +53,7 @@ export function TrendingSection() {
                     </div>
                   </div>
                   <div>
-                    <h3 className="text-[1.05rem] font-semibold leading-snug text-ink transition-colors group-hover:text-signal dark:text-cream">
+                    <h3 className="text-[1.05rem] font-semibold leading-snug text-ink transition-colors group-hover:text-deep-verdant dark:text-cream">
                       {t.title}
                     </h3>
                     {t.tag ? (
