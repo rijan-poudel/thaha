@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { TICKER_ITEMS } from "@/lib/data/live";
 import { HeroSearch, RotatingMeta } from "@/components/home/hero-search";
 import { TrendingSection } from "@/components/home/trending";
@@ -11,9 +12,6 @@ import { CampusVibeRadar } from "@/components/home/campus-vibe-radar";
 import { CountUp } from "@/components/ui/metrics";
 import { MicroLabel, Note, Asterisk } from "@/components/design/primitives";
 
-// The root layout deliberately declares no `alternates.canonical` (it would be
-// inherited by every child and point them all at "/"), so the homepage states
-// its own.
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
@@ -21,12 +19,12 @@ export const metadata: Metadata = {
 function Ticker() {
   const doubled = [...TICKER_ITEMS, ...TICKER_ITEMS];
   return (
-    <div className="overflow-hidden border-b border-ink/10 bg-paper-2 py-2 dark:border-white/10 dark:bg-night-2">
+    <div className="overflow-hidden border-y border-onyx-olive/40 bg-forest-depths py-2">
       <div className="ticker-track flex w-max gap-10 whitespace-nowrap px-4">
         {doubled.map((t, i) => (
-          <span key={i} className="flex items-center gap-10 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-ink/70 dark:text-cream/70">
+          <span key={i} className="flex items-center gap-10 text-[13px] font-medium uppercase tracking-[0.08em] text-pale-fern">
             {t}
-            <span aria-hidden className="text-signal">✳</span>
+            <span aria-hidden className="text-electric-sprout">*</span>
           </span>
         ))}
       </div>
@@ -41,88 +39,147 @@ const STATS = [
   { value: 40, suffix: "+", label: "evidence dimensions", note: "per college" },
 ];
 
+const TRUST = ["Pulchowk", "KU", "St. Xavier's", "Aarambh", "IOE", "Pokhara U."];
+
+function HeroMockup() {
+  return (
+    <div className="relative mx-auto mt-16 h-[340px] w-full max-w-[720px] sm:h-[420px] lg:absolute lg:right-0 lg:top-24 lg:mt-0 lg:h-[480px] lg:w-[58%]">
+      <div className="mock-card absolute left-[8%] top-8 w-[78%] rotate-[-6deg] p-5 opacity-70 sm:p-6">
+        <div className="mb-4 h-3 w-24 rounded-full bg-mist-green" />
+        <div className="space-y-2">
+          <div className="h-2.5 w-full rounded-full bg-bone-white" />
+          <div className="h-2.5 w-4/5 rounded-full bg-bone-white" />
+          <div className="h-2.5 w-3/5 rounded-full bg-bone-white" />
+        </div>
+      </div>
+      <div className="mock-card absolute right-0 top-16 w-[82%] rotate-[5deg] p-5 opacity-85 sm:p-6">
+        <div className="flex items-center justify-between">
+          <span className="text-[12px] font-medium text-lichen-sage">Fee ledger</span>
+          <span className="rounded-[20px] bg-sprout-wash px-3 py-1 text-[12px] font-medium text-moss-shadow">verified</span>
+        </div>
+        <div className="mt-4 h-2.5 w-full rounded-full bg-bone-white" />
+        <div className="mt-2 h-2.5 w-2/3 rounded-full bg-bone-white" />
+      </div>
+      <div className="mock-card absolute bottom-0 left-[6%] w-[88%] rotate-[-3deg] p-5 sm:p-6">
+        <div className="flex items-center justify-between border-b border-onyx-olive/10 pb-3">
+          <p className="text-[13px] font-medium text-onyx-olive">Campus evidence</p>
+          <span className="rounded-[20px] bg-sprout-wash px-3 py-1 text-[12px] font-medium text-moss-shadow">risk: low</span>
+        </div>
+        <div className="mt-4 space-y-3">
+          <div className="rounded-[16px] border border-moss-shadow/20 px-4 py-3">
+            <p className="text-[13px] leading-relaxed text-onyx-olive">
+              Labs stay open past 9. Canteen momo is the only constant. Politics: quiet this semester.
+            </p>
+          </div>
+          <div className="ml-8 rounded-[16px] bg-sprout-wash px-4 py-3">
+            <p className="text-[13px] leading-relaxed text-moss-shadow">
+              Sample n=42 · last 28 days · linked to 6 source quotes
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <main>
-      <Ticker />
+      <section className="relative -mt-20 overflow-hidden bg-forest-depths text-pure-white">
+        <div className="sprout-orb -right-24 -top-32 h-[480px] w-[480px] sm:h-[560px] sm:w-[560px]" aria-hidden />
+        <div className="sprout-orb -bottom-40 -left-24 h-[400px] w-[400px] opacity-30" aria-hidden />
 
-      {/* ---------- hero ---------- */}
-      <section className="border-b border-line dark:border-white/10">
-        <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 md:pt-20">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <MicroLabel tone="ink">
-              <Asterisk className="mr-2" /> Nepal · student-sourced intelligence
-            </MicroLabel>
-            <Note className="text-sm">not a consultancy. not a brochure.</Note>
-          </div>
+        <div className="relative mx-auto max-w-[1200px] px-4 pb-20 pt-24 sm:px-6 md:pt-28 lg:pb-28">
+          <Link
+            href="/discussions"
+            className="inline-flex items-center gap-2 rounded-full border border-lichen-sage px-4 py-1 text-[14px] font-normal text-pure-white"
+          >
+            brand-new event on <span className="text-electric-sprout">June 4</span>
+            <span aria-hidden className="text-lichen-sage">›</span>
+          </Link>
 
-          <h1 className="display-1 mt-8 max-w-5xl">
-            Which college
-            <br />
-            is actually
-            <br />
-            <span className="relative inline-block text-signal">
-              worth it?
-              <span className="note absolute -right-8 top-0 hidden text-2xl normal-case tracking-normal sm:inline" aria-hidden>
-                ✳
-              </span>
-            </span>
-          </h1>
+          <div className="relative mt-8 grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-start">
+            <div className="relative z-10 max-w-xl">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <MicroLabel className="text-pale-fern">
+                  <Asterisk className="mr-2" /> Nepal · student-sourced intelligence
+                </MicroLabel>
+                <Note className="text-sm text-pale-fern">not a consultancy. not a brochure.</Note>
+              </div>
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-            <div className="max-w-xl">
-              <p className="text-lg leading-relaxed text-ink/80 dark:text-cream/80">
+              <h1 className="display-1 mt-8 text-pure-white">
+                Which college
+                <br />
+                is actually
+                <br />
+                <span className="text-electric-sprout">it?</span>
+              </h1>
+
+              <p className="mt-8 max-w-[560px] text-[18px] font-normal leading-[1.5] text-pale-fern">
                 Everything students wish they knew before enrolling. Real answers about{" "}
                 <span className="whitespace-nowrap">
                   <RotatingMeta />
                 </span>{" "}
-                come from the people who live it — not the brochure.
+                come from people who live it — not the brochure. Powered by{" "}
+                <span className="text-electric-sprout">Artificial Intelligence</span> that always cites its source.
               </p>
-              <div className="mt-7">
-                <HeroSearch />
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/explore"
+                  className="rounded-[28px] bg-electric-sprout px-5 py-2.5 text-[16px] font-medium text-onyx-olive transition-opacity hover:opacity-90"
+                >
+                  Explore colleges
+                </Link>
+                <Link
+                  href="/how-it-works"
+                  className="inline-flex items-center gap-2 rounded-[28px] border border-pure-white px-5 py-2.5 text-[16px] font-medium text-pure-white transition-colors hover:bg-pure-white/10"
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden>
+                    <path d="M3 1.5v9l8-4.5z" />
+                  </svg>
+                  How evidence works
+                </Link>
               </div>
 
-              <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden border border-line sm:grid-cols-4 dark:border-white/10">
-                {STATS.map((s) => (
-                  <div key={s.label} className="bg-surface px-4 py-4 dark:bg-night-2">
-                    <dt className="order-last text-[0.68rem] tracking-wide text-mut">{s.label}</dt>
-                    <dd className="text-2xl font-extrabold tabular text-ink dark:text-cream">
-                      <CountUp value={s.value} suffix={s.suffix} />
-                      <span className="ml-1 align-middle font-mono text-[0.55rem] uppercase tracking-widest text-mut">
-                        {s.note}
-                      </span>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="mt-8">
+                <HeroSearch />
+              </div>
             </div>
 
-            {/* right rail — trust manual */}
-            <aside className="border-l border-line pl-6 lg:border-0 lg:border-l dark:border-white/10">
-              <p className="microlabel mb-4">Before you trust a number here</p>
-              <ul className="space-y-3 text-sm leading-relaxed text-ink/75 dark:text-cream/80">
-                <li className="flex gap-2.5">
-                  <span className="mt-1.5 inline-block size-1.5 shrink-0 rounded-full bg-good" />
-                  Official facts and verified-student experience are always labelled apart from opinions.
+            <HeroMockup />
+          </div>
+
+          <dl className="relative z-10 mt-16 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {STATS.map((s) => (
+              <div key={s.label} className="rounded-[16px] border border-onyx-olive px-4 py-4">
+                <dt className="text-[12px] tracking-wide text-pale-fern">{s.label}</dt>
+                <dd className="mt-1 text-[24px] font-semibold tabular tracking-[-0.02em] text-pure-white">
+                  <CountUp value={s.value} suffix={s.suffix} />
+                  <span className="ml-1 align-middle text-[11px] font-normal uppercase tracking-widest text-lichen-sage">
+                    {s.note}
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="relative z-10 mt-16">
+            <p className="text-center text-[14px] font-normal text-pale-fern">
+              They put their trust in us, as do more than 100,000 users
+            </p>
+            <ul className="mt-6 flex flex-wrap items-center justify-center gap-8">
+              {TRUST.map((name) => (
+                <li key={name} className="text-[18px] font-medium tracking-[-0.02em] text-pure-white/50">
+                  {name}
                 </li>
-                <li className="flex gap-2.5">
-                  <span className="mt-1.5 inline-block size-1.5 shrink-0 rounded-full bg-signal" />
-                  Every AI summary links to the evidence it came from. No exceptions.
-                </li>
-                <li className="flex gap-2.5">
-                  <span className="mt-1.5 inline-block size-1.5 shrink-0 rounded-full bg-mixed" />
-                  We show sample sizes, dates, and our own uncertainty.
-                </li>
-                <li className="flex gap-2.5">
-                  <span className="mt-1.5 inline-block size-1.5 shrink-0 rounded-full bg-line dark:bg-white/20" />
-                  No universal score, no page-one ranking that a college paid to top.
-                </li>
-              </ul>
-            </aside>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
+      <Ticker />
       <TrendingSection />
       <CampusVibeRadar />
       <CollegePulse />

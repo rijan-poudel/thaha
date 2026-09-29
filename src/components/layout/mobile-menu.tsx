@@ -89,7 +89,7 @@ export function MobileMenu({ links, signedIn }: { links: NavLink[]; signedIn: bo
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-label={open ? "Close menu" : "Open menu"}
-        className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink/70 transition-colors hover:border-ink hover:text-ink md:hidden dark:border-white/15 dark:text-cream/80 dark:hover:border-cream"
+        className="grid size-9 shrink-0 place-items-center rounded-full border border-pale-fern/35 text-pale-fern transition-colors hover:border-electric-sprout hover:text-electric-sprout md:hidden"
       >
         <span aria-hidden className="relative block h-3 w-4">
           <span
@@ -120,7 +120,7 @@ export function MobileMenu({ links, signedIn }: { links: NavLink[]; signedIn: bo
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="rise absolute inset-x-0 top-0 max-h-[100dvh] overflow-y-auto border-b border-line bg-paper px-4 pb-6 pt-4 shadow-pop dark:border-white/10 dark:bg-night"
+            className="rise absolute inset-x-0 top-0 max-h-[100dvh] overflow-y-auto rounded-b-[28px] bg-onyx-olive px-4 pb-6 pt-4 text-pure-white shadow-lift"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -131,20 +131,20 @@ export function MobileMenu({ links, signedIn }: { links: NavLink[]; signedIn: bo
                   setOpen(false);
                   triggerRef.current?.focus();
                 }}
-                className="grid size-9 place-items-center rounded-full border border-line text-ink/70 dark:border-white/15 dark:text-cream/80"
+                className="grid size-9 place-items-center rounded-full border border-pale-fern/35 text-pale-fern"
               >
                 <span className="sr-only">Close menu</span>
                 <span aria-hidden>✕</span>
               </button>
             </div>
 
-            <ul className="mt-4 space-y-px border-t border-line dark:border-white/10">
+            <ul className="mt-4 space-y-px border-t border-onyx-olive">
               {links.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
                     aria-current={pathname === l.href ? "page" : undefined}
-                    className="flex items-center justify-between border-b border-line py-3.5 text-lg font-semibold text-ink transition-colors hover:text-signal dark:border-white/10 dark:text-cream"
+                    className="flex items-center justify-between border-b border-onyx-olive py-3.5 text-lg font-medium text-pure-white transition-colors hover:text-electric-sprout"
                   >
                     {l.label}
                     <span aria-hidden className="text-mut">→</span>
@@ -162,14 +162,14 @@ export function MobileMenu({ links, signedIn }: { links: NavLink[]; signedIn: bo
                 <>
                   <Link
                     href="/profile"
-                    className="rounded-sm border border-ink px-4 py-2.5 text-center font-mono text-[0.68rem] uppercase tracking-widest text-ink dark:border-cream dark:text-cream"
+                    className="rounded-[28px] border border-pure-white px-4 py-2.5 text-center text-[14px] font-medium text-pure-white"
                   >
                     Your profile
                   </Link>
                   <form action={signOutAction}>
                     <button
                       type="submit"
-                      className="w-full rounded-sm border border-line px-4 py-2.5 font-mono text-[0.68rem] uppercase tracking-widest text-mut transition-colors hover:border-bad hover:text-bad dark:border-white/15 dark:text-cream-2"
+                      className="w-full rounded-[28px] border border-pale-fern/40 px-4 py-2.5 text-[14px] font-medium text-pale-fern transition-colors hover:border-bad hover:text-bad"
                     >
                       Sign out
                     </button>
@@ -179,13 +179,13 @@ export function MobileMenu({ links, signedIn }: { links: NavLink[]; signedIn: bo
                 <>
                   <Link
                     href="/sign-in"
-                    className="rounded-sm bg-ink px-4 py-2.5 text-center font-mono text-[0.68rem] uppercase tracking-widest text-paper dark:bg-cream dark:text-night"
+                    className="rounded-[28px] bg-electric-sprout px-4 py-2.5 text-center text-[14px] font-medium text-onyx-olive"
                   >
                     Sign in
                   </Link>
                   <Link
                     href="/sign-up"
-                    className="rounded-sm border border-ink px-4 py-2.5 text-center font-mono text-[0.68rem] uppercase tracking-widest text-ink dark:border-cream dark:text-cream"
+                    className="rounded-[28px] border border-pure-white px-4 py-2.5 text-center text-[14px] font-medium text-pure-white"
                   >
                     Create an account
                   </Link>

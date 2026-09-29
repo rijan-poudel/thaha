@@ -139,8 +139,8 @@ export function CampusVibeRadar() {
     : VIBE_DISPATCHES.filter((d) => d.category === filter);
 
   return (
-    <section className="border-b border-line dark:border-white/10">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
+    <section className="bg-pure-white">
+      <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 md:py-24">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHead
             index="02"
@@ -169,8 +169,8 @@ export function CampusVibeRadar() {
                 className={cn(
                   "rounded-pill border px-3 py-1 text-xs font-medium transition-all",
                   filter === tab.id
-                    ? "border-ink bg-ink text-paper dark:border-cream dark:bg-cream dark:text-night"
-                    : "border-line bg-surface text-ink/75 hover:border-ink dark:border-white/15 dark:bg-night-2 dark:text-cream/80"
+                    ? "border-electric-sprout bg-electric-sprout text-onyx-olive"
+                    : "border-mist-green bg-bone-white text-ink/75 hover:border-onyx-olive"
                 )}
               >
                 {tab.label}
@@ -184,10 +184,10 @@ export function CampusVibeRadar() {
           {dispatches.map((d) => (
             <div
               key={d.id}
-              className="zine-card tape-strip flex flex-col justify-between rounded-md border border-line bg-surface p-5 shadow-xs transition-all dark:border-white/10 dark:bg-night-2"
+              className="zine-card flex flex-col justify-between rounded-[24px] border border-onyx-olive/10 bg-bone-white p-6"
             >
               <div>
-                <div className="flex items-start justify-between gap-2 border-b border-line pb-3 dark:border-white/10">
+                <div className="flex items-start justify-between gap-2 border-b border-mist-green pb-3">
                   <div>
                     <h3 className="text-sm font-bold text-ink dark:text-cream">
                       {d.collegeName}
@@ -199,9 +199,9 @@ export function CampusVibeRadar() {
                   <span
                     className={cn(
                       "stamp-badge shrink-0 text-[0.6rem]",
-                      d.stampTone === "signal" && "border-signal text-signal",
-                      d.stampTone === "good" && "border-good text-good",
-                      d.stampTone === "mixed" && "border-mixed text-mixed"
+                      d.stampTone === "signal" && "bg-sprout-wash text-moss-shadow",
+                      d.stampTone === "good" && "bg-sprout-wash text-moss-shadow",
+                      d.stampTone === "mixed" && "bg-bone-white text-moss-shadow"
                     )}
                   >
                     {d.stamp}
@@ -216,8 +216,8 @@ export function CampusVibeRadar() {
                 </div>
 
                 {/* Wish I Knew callout */}
-                <div className="mt-3 rounded-sm border border-line/70 bg-paper/90 p-2.5 dark:border-white/10 dark:bg-night/70">
-                  <span className="font-mono text-[0.58rem] font-bold uppercase tracking-wider text-signal">
+                <div className="mt-3 rounded-[16px] border border-mist-green bg-pure-white p-2.5">
+                  <span className="text-[12px] font-medium uppercase tracking-[0.08em] text-electric-sprout">
                     Wish I knew:
                   </span>
                   <p className="note mt-0.5 text-xs text-ink/80 dark:text-cream/80">
@@ -230,7 +230,7 @@ export function CampusVibeRadar() {
                   {d.tags.map((t) => (
                     <span
                       key={t}
-                      className="rounded-pill border border-line/60 bg-paper-2/60 px-2 py-0.5 text-[0.65rem] text-ink/70 dark:border-white/10 dark:bg-night dark:text-cream/70"
+                      className="rounded-[20px] border border-mist-green bg-pure-white px-2 py-0.5 text-[0.65rem] text-ink/70"
                     >
                       {t}
                     </span>
@@ -239,16 +239,16 @@ export function CampusVibeRadar() {
               </div>
 
               {/* Bottom Actions */}
-              <div className="mt-5 flex items-center justify-between border-t border-line/50 pt-3 dark:border-white/10">
+              <div className="mt-5 flex items-center justify-between border-t border-mist-green pt-3">
                 <Link
                   href={`/college/${d.collegeSlug}`}
-                  className="font-mono text-[0.68rem] font-semibold text-signal underline underline-offset-4 hover:text-signal-deep"
+                  className="text-[13px] font-medium text-electric-sprout hover:text-deep-verdant"
                 >
                   View campus file →
                 </Link>
                 <Link
                   href="/contribute"
-                  className="rounded-pill border border-line px-2.5 py-1 font-mono text-[0.62rem] uppercase tracking-wider text-mut transition-colors hover:border-ink hover:text-ink dark:border-white/15 dark:hover:text-cream"
+                  className="rounded-[20px] border border-mist-green px-2.5 py-1 text-[12px] font-medium uppercase tracking-wider text-mut transition-colors hover:border-onyx-olive hover:text-ink"
                 >
                   + Add Take
                 </Link>
@@ -258,10 +258,10 @@ export function CampusVibeRadar() {
         </div>
 
         {/* Bottom Banner to Invite Reviews */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-md border border-dashed border-signal/40 bg-signal/5 p-6 text-center sm:flex-row sm:text-left dark:border-signal/30">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[24px] border border-mist-green bg-sprout-wash p-6 text-center sm:flex-row sm:text-left">
           <div>
-            <span className="stamp-badge border-signal text-signal">
-              ☕ Student Mic Is Open
+            <span className="stamp-badge">
+              Student mic is open
             </span>
             <h4 className="mt-2 text-base font-bold text-ink dark:text-cream">
               Know something students should know before paying admission fees?
@@ -272,7 +272,7 @@ export function CampusVibeRadar() {
           </div>
           <Link
             href="/contribute"
-            className="rounded-pill bg-signal px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-all hover:bg-signal-deep hover:shadow-md"
+            className="rounded-[28px] bg-electric-sprout px-6 py-2.5 text-[14px] font-medium text-onyx-olive transition-opacity hover:opacity-90"
           >
             Spill Your Review →
           </Link>

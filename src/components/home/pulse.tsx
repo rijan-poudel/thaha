@@ -13,8 +13,8 @@ const KIND_ICON: Record<CollegePulseItem["kind"], string> = {
 
 export function CollegePulse() {
   return (
-    <section className="border-b border-line dark:border-white/10">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
+    <section className="bg-forest-depths text-pure-white">
+      <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 md:py-24">
         <SectionHead
           index="02"
           label="College pulse"
@@ -28,7 +28,7 @@ export function CollegePulse() {
           linkLabel="Browse all colleges"
         />
 
-        <div className="mt-8 grid gap-px overflow-hidden border border-line sm:grid-cols-2 lg:grid-cols-3 dark:border-white/10">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {COLLEGE_PULSE_FEATURED.map((cp) => {
             // collegeId is an ID, not a slug — getCollegeBySlug returned
             // undefined for all six items and the whole section rendered empty.
@@ -39,10 +39,10 @@ export function CollegePulse() {
               <Link
                 key={cp.id}
                 href={`/college/${college.slug}`}
-                className="group flex min-h-[11rem] flex-col justify-between border-b border-line bg-surface p-5 transition-colors hover:bg-paper-2 sm:border-r sm:last:border-r-0 lg:border-b-0 dark:border-white/10 dark:bg-night-2 dark:hover:bg-night-3"
+                className="group flex min-h-[11rem] flex-col justify-between rounded-[24px] border border-onyx-olive bg-forest-depths p-6 transition-colors hover:border-electric-sprout/40"
               >
                 <div className="flex items-center justify-between">
-                  <MicroLabel tone="ink">{college.city} · {college.shortName}</MicroLabel>
+                  <MicroLabel className="text-pale-fern">{college.city} · {college.shortName}</MicroLabel>
                   <span className="font-mono text-[0.62rem] tracking-widest text-mut">
                     {college.infoVerified}
                   </span>
@@ -55,14 +55,14 @@ export function CollegePulse() {
                       {KIND_ICON[cp.kind]}
                     </span>
                   </div>
-                  <h3 className="mt-2 text-[1.2rem] font-bold leading-tight text-ink transition-colors group-hover:text-signal dark:text-cream">
+                  <h3 className="mt-2 text-[1.2rem] font-semibold leading-tight text-pure-white transition-colors group-hover:text-electric-sprout">
                     {cp.title}
                   </h3>
                   <p className="mt-1.5 text-sm leading-snug text-mut">{cp.detail}</p>
                 </div>
 
                 <div className="mt-5 flex items-center justify-between">
-                  <span className="font-mono text-[0.62rem] uppercase tracking-widest text-signal">
+                  <span className="text-[12px] font-medium uppercase tracking-[0.08em] text-electric-sprout">
                     {cp.tag}
                   </span>
                   <span className="text-mut transition-transform group-hover:translate-x-1">→</span>

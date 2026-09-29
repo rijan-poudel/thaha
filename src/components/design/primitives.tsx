@@ -6,7 +6,7 @@ export function Wordmark({ className }: { className?: string }) {
     <Link
       href="/"
       className={cn(
-        "flex items-baseline gap-0.5 font-display text-[1.375rem] font-extrabold uppercase tracking-tight text-ink dark:text-cream",
+        "flex items-baseline gap-0.5 font-sans text-[1.125rem] font-semibold tracking-[-0.02em] text-ink dark:text-cream",
         className,
       )}
       aria-label="thaha — home"
@@ -14,23 +14,22 @@ export function Wordmark({ className }: { className?: string }) {
       thah
       <span className="relative">
         a
-        <span className="absolute -right-[0.2em] bottom-[0.12em] inline-block size-[0.16em] rounded-full bg-signal" />
+        <span className="absolute -right-[0.18em] bottom-[0.12em] inline-block size-[0.16em] rounded-full bg-electric-sprout" />
       </span>
     </Link>
   );
 }
 
-/** the editorial asterisk marker used before section labels */
 export function Asterisk({ className }: { className?: string }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "select-none font-mono text-[0.82em] font-normal text-signal",
+        "select-none font-serif text-[0.82em] font-normal text-electric-sprout",
         className,
       )}
     >
-      ✳
+      *
     </span>
   );
 }
@@ -49,7 +48,7 @@ export function MicroLabel({
       className={cn(
         "microlabel",
         tone === "ink" && "text-ink dark:text-cream",
-        tone === "signal" && "text-signal",
+        tone === "signal" && "text-electric-sprout",
         className,
       )}
     >
@@ -58,12 +57,10 @@ export function MicroLabel({
   );
 }
 
-/** serif italic margin-note voice */
 export function Note({ children, className }: { children: React.ReactNode; className?: string }) {
   return <span className={cn("note", className)}>{children}</span>;
 }
 
-/** section header with running number — the editorial spine of the site */
 export function SectionHead({
   index,
   label,
@@ -82,29 +79,28 @@ export function SectionHead({
   className?: string;
 }) {
   return (
-    <div className={cn("border-t border-line pt-4 dark:border-white/10", className)}>
+    <div className={cn("pt-2", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-        <MicroLabel tone="ink" className="tabular">
+        <MicroLabel className="tabular">
           <Asterisk className="mr-2" /> {index} — {label}
         </MicroLabel>
         {href && linkLabel ? (
           <Link
             href={href}
-            className="microlabel text-signal transition-colors hover:text-ink dark:hover:text-cream"
+            className="text-[14px] font-medium text-electric-sprout transition-colors hover:text-ink dark:hover:text-cream"
           >
             {linkLabel} →
           </Link>
         ) : null}
       </div>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <h2 className="display-3 max-w-3xl">{title}</h2>
-        {note ? <p className="note max-w-xs text-sm leading-snug">{note}</p> : null}
+        {note ? <p className="note max-w-xs text-[16px] leading-snug">{note}</p> : null}
       </div>
     </div>
   );
 }
 
-/** dotted-leader data row (magazine TOC) */
 export function LeaderRow({
   label,
   value,
@@ -129,7 +125,7 @@ export function LeaderRow({
   );
   if (href)
     return (
-      <Link href={href} className="leader group py-1 text-[0.9rem] text-ink hover:text-signal dark:text-cream">
+      <Link href={href} className="leader group py-1 text-[0.9rem] text-ink hover:text-electric-sprout dark:text-cream">
         {inner}
       </Link>
     );
@@ -138,7 +134,7 @@ export function LeaderRow({
 
 export function VDivider({ className }: { className?: string }) {
   return (
-    <span aria-hidden className={cn("inline-block h-4 w-px bg-line dark:bg-white/15", className)} />
+    <span aria-hidden className={cn("inline-block h-4 w-px bg-line dark:bg-pale-fern/20", className)} />
   );
 }
 
@@ -156,13 +152,13 @@ export function TagChip({
   tone?: "default" | "signal" | "good";
 }) {
   const cls = cn(
-    "inline-flex items-center gap-1.5 rounded-pill border px-3 py-1.5 text-[0.78rem] font-medium whitespace-nowrap transition-all duration-150",
-    tone === "signal" && "border-signal/40 bg-signal/10 text-signal",
-    tone === "good" && "border-good/40 bg-good/10 text-good dark:text-good",
+    "inline-flex items-center gap-1.5 rounded-[20px] border px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-all duration-150",
+    tone === "signal" && "border-electric-sprout/40 bg-sprout-wash text-moss-shadow",
+    tone === "good" && "border-deep-verdant/40 bg-sprout-wash text-moss-shadow",
     tone === "default" &&
       (active
-        ? "border-ink bg-ink text-paper dark:border-cream dark:bg-cream dark:text-night"
-        : "border-line bg-transparent text-ink/80 hover:border-ink/50 hover:text-ink dark:border-white/15 dark:text-cream/85 dark:hover:text-cream"),
+        ? "border-onyx-olive bg-onyx-olive text-pure-white dark:border-electric-sprout dark:bg-electric-sprout dark:text-onyx-olive"
+        : "border-mist-green bg-transparent text-ink/80 hover:border-onyx-olive hover:text-ink dark:border-pale-fern/25 dark:text-cream/85 dark:hover:text-cream"),
   );
   if (href)
     return (

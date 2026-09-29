@@ -37,8 +37,8 @@ const ICONS: Record<string, React.ReactNode> = {
 
 export function SignalsSection() {
   return (
-    <section className="border-b border-line dark:border-white/10">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
+    <section className="bg-forest-depths text-pure-white">
+      <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 md:py-24">
         <SectionHead
           index="04"
           label="Live feed"
@@ -51,7 +51,7 @@ export function SignalsSection() {
         />
 
         <div className="mt-8 flex items-center gap-2 font-mono text-[0.65rem] uppercase tracking-widest text-mut">
-          <span className="pulse-dot inline-block size-2 rounded-full bg-signal" />
+          <span className="pulse-dot inline-block size-2 rounded-full bg-electric-sprout" />
           demo feed · updated continuously
         </div>
 
@@ -59,17 +59,17 @@ export function SignalsSection() {
           {LIVE_SIGNALS.map((s, i) => (
             <li
               key={s.id}
-              className="group flex items-center gap-4 border-b border-line py-3.5 transition-colors first:border-t dark:border-white/10"
+              className="group flex items-center gap-4 border-b border-onyx-olive py-3.5 transition-colors first:border-t"
             >
               <span className="hidden w-16 shrink-0 font-mono text-[0.62rem] tabular text-mut sm:block">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <span className="grid size-9 shrink-0 place-items-center rounded-sm border border-line bg-surface text-ink/70 dark:border-white/15 dark:bg-night-2 dark:text-cream/75">
+              <span className="grid size-9 shrink-0 place-items-center rounded-[8px] border border-onyx-olive text-pale-fern">
                 {ICONS[s.kind]}
               </span>
-              <p className="min-w-0 flex-1 truncate text-[0.92rem] text-ink/90 dark:text-cream/90">
+              <p className="min-w-0 flex-1 truncate text-[0.92rem] text-pure-white/90">
                 {s.collegeSlug ? (
-                  <Link href={`/college/${s.collegeSlug}`} className="font-semibold text-signal hover:underline">
+                  <Link href={`/college/${s.collegeSlug}`} className="font-semibold text-electric-sprout hover:underline">
                     {s.collegeName}
                   </Link>
                 ) : (

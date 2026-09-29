@@ -53,7 +53,7 @@ export function ThemeToggle() {
     <div
       role="radiogroup"
       aria-label="Colour theme"
-      className="flex items-center gap-0.5 rounded-full border border-line p-0.5 dark:border-white/15"
+      className="flex items-center gap-0.5 rounded-full border border-pale-fern/30 p-0.5"
     >
       {OPTIONS.map((o) => {
         const selected = active === o.value;
@@ -70,8 +70,8 @@ export function ThemeToggle() {
             title={`${o.label} theme`}
             className={
               selected
-                ? "grid size-8 place-items-center rounded-full bg-ink text-paper transition-colors dark:bg-cream dark:text-night"
-                : "grid size-8 place-items-center rounded-full text-mut transition-colors hover:text-ink disabled:opacity-40 dark:hover:text-cream"
+                ? "grid size-8 place-items-center rounded-full bg-electric-sprout text-onyx-olive transition-colors"
+                : "grid size-8 place-items-center rounded-full text-lichen-sage transition-colors hover:text-pure-white disabled:opacity-40"
             }
           >
             <span className="sr-only">{o.label} theme</span>

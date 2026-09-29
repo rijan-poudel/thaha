@@ -11,7 +11,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Mobile"
-      className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-around border-t border-line bg-paper/95 px-2 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1.5 backdrop-blur-lg md:hidden dark:border-white/10 dark:bg-night/95"
+      className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-around border-t border-onyx-olive/20 bg-onyx-olive/95 px-2 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1.5 backdrop-blur-lg md:hidden"
     >
       {/* Explore */}
       <Link
@@ -19,7 +19,7 @@ export function MobileNav() {
         aria-current={pathname.startsWith("/explore") ? "page" : undefined}
         className={cn(
           "flex min-w-[3.2rem] flex-col items-center gap-0.5 rounded-md px-1.5 py-1 text-[0.62rem] font-medium transition-colors",
-          pathname.startsWith("/explore") ? "text-signal font-semibold" : "text-ink/60 dark:text-cream/60"
+          pathname.startsWith("/explore") ? "text-electric-sprout font-medium" : "text-pale-fern"
         )}
       >
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -34,7 +34,7 @@ export function MobileNav() {
         aria-current={pathname.startsWith("/compare") ? "page" : undefined}
         className={cn(
           "flex min-w-[3.2rem] flex-col items-center gap-0.5 rounded-md px-1.5 py-1 text-[0.62rem] font-medium transition-colors",
-          pathname.startsWith("/compare") ? "text-signal font-semibold" : "text-ink/60 dark:text-cream/60"
+          pathname.startsWith("/compare") ? "text-electric-sprout font-medium" : "text-pale-fern"
         )}
       >
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -49,10 +49,10 @@ export function MobileNav() {
         className="group relative -top-3 flex flex-col items-center"
         title="Spill college review"
       >
-        <div className="flex size-11 items-center justify-center rounded-full border-2 border-paper bg-signal text-white shadow-lift transition-transform active:scale-95 group-hover:scale-105 dark:border-night">
-          <span className="text-base">☕</span>
+        <div className="flex size-11 items-center justify-center rounded-full bg-electric-sprout text-onyx-olive transition-transform active:scale-95 group-hover:scale-105">
+          <span className="text-base font-medium">+</span>
         </div>
-        <span className="mt-0.5 font-mono text-[0.6rem] font-bold uppercase tracking-wider text-signal">
+        <span className="mt-0.5 text-[0.6rem] font-medium uppercase tracking-wider text-electric-sprout">
           Review
         </span>
       </Link>
@@ -63,7 +63,7 @@ export function MobileNav() {
         aria-current={pathname.startsWith("/discussions") ? "page" : undefined}
         className={cn(
           "flex min-w-[3.2rem] flex-col items-center gap-0.5 rounded-md px-1.5 py-1 text-[0.62rem] font-medium transition-colors",
-          pathname.startsWith("/discussions") ? "text-signal font-semibold" : "text-ink/60 dark:text-cream/60"
+          pathname.startsWith("/discussions") ? "text-electric-sprout font-medium" : "text-pale-fern"
         )}
       >
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -73,7 +73,7 @@ export function MobileNav() {
       </Link>
 
       {/* Search */}
-      <div className="flex min-w-[3.2rem] flex-col items-center gap-0.5 rounded-md px-1.5 py-1 text-[0.62rem] font-medium text-ink/60 dark:text-cream/60">
+      <div className="flex min-w-[3.2rem] flex-col items-center gap-0.5 rounded-md px-1.5 py-1 text-[0.62rem] font-medium text-pale-fern">
         <SearchPalette variant="icon" enableShortcut={false} />
         <span>Search</span>
       </div>
