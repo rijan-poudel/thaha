@@ -1,44 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif, Syne } from "next/font/google";
+import { Bricolage_Grotesque, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
-import { SiteNav } from "@/components/layout/site-nav";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { MobileNav } from "@/components/layout/mobile-nav";
-import { THEME_KEY, themeScript } from "@/components/layout/theme-script";
 import { siteUrl } from "@/lib/site";
-import { assertDataIntegrity } from "@/lib/data/integrity";
+import { SiteNav } from "@/components/site-nav";
+import { SiteFooter } from "@/components/site-footer";
 
-const ozik = Syne({
-  variable: "--font-ozik",
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  display: "swap",
-});
-
-const aeonik = Geist({
-  variable: "--font-aeonik",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
   display: "swap",
 });
 
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
+const deva = Noto_Sans_Devanagari({
+  variable: "--font-noto-deva",
+  weight: ["700"],
+  subsets: ["devanagari"],
   display: "swap",
+  preload: false,
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-mono-family",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const TITLE = "thaha — know what a college is actually like";
+const TITLE = "thaha — the wall where Nepali students tell the truth";
 const DESCRIPTION =
-  "Real student experiences, program-level data, and evidence-backed summaries for colleges in Nepal. Know before you join.";
+  "Anonymous rants from verified college students in Nepal. No accounts, no names, no brochures — your ID is checked on your device and burned on read.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -48,8 +31,6 @@ export const metadata: Metadata = {
   },
   description: DESCRIPTION,
   applicationName: "thaha",
-  authors: [{ name: "thaha" }],
-  creator: "thaha",
   category: "education",
   openGraph: {
     type: "website",
@@ -57,7 +38,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "thaha — evidence-first college discovery for Nepal" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "thaha — the wall" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -65,11 +46,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: ["/opengraph-image"],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-  },
+  robots: { index: true, follow: true },
   formatDetection: { telephone: false, address: false, email: false },
 };
 
@@ -79,33 +56,32 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#122314" },
+    { media: "(prefers-color-scheme: light)", color: "#faf7f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1916" },
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  assertDataIntegrity();
+const themeScript = `(function(){try{var t=localStorage.getItem('thaha-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d))document.documentElement.classList.add('dark');}catch(e){}})();`;
 
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${ozik.variable} ${aeonik.variable} ${instrument.variable} ${geistMono.variable}`}
+      className={`${bricolage.variable} ${deva.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript(THEME_KEY) }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="grain flex min-h-screen flex-col bg-paper text-ink dark:bg-night dark:text-cream">
-        <a href="#main" className="skip-link rounded-[8px] bg-onyx-olive px-4 py-2 text-[0.75rem] font-medium tracking-wide text-pure-white">
+      <body className="flex min-h-screen flex-col bg-bg text-fg">
+        <a href="#main" className="skip-link btn btn-primary text-[0.8rem]">
           Skip to content
         </a>
         <SiteNav />
-        <div id="main" className="flex-1 pt-20">
+        <main id="main" className="flex-1">
           {children}
-        </div>
+        </main>
         <SiteFooter />
-        <MobileNav />
       </body>
     </html>
   );

@@ -1,173 +1,92 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bullets, Callout, Clause, Clauses, CrossLinks, LongformHeader } from "@/components/design/longform";
+import { storageMode } from "@/lib/store";
 
 export const metadata: Metadata = {
-  title: "Privacy",
+  title: "privacy — what we collect (almost nothing)",
   description:
-    "What thaha collects, why, where it lives, and what it refuses to log — written in plain language.",
+    "thaha stores your published post and nothing else. No accounts, no ID photos, no tracking. The full, short list.",
   alternates: { canonical: "/privacy" },
-  robots: { index: false, follow: true },
 };
+
+const NEVER = [
+  "your name (there is no name field anywhere)",
+  "your email or phone (there is no signup)",
+  "your student ID photo (it never leaves your device — check the network tab)",
+  "your student ID number (the scan reads the college name, nothing is extracted or kept)",
+  "your IP address on disk (a rough per-network count lives in memory to slow spam, and dies when the server restarts)",
+  "tracking cookies, pixels, fingerprinting, analytics (none exist)",
+];
 
 export default function PrivacyPage() {
   return (
-    <main>
-      <LongformHeader
-        index="04"
-        label="your data"
-        title={
-          <>
-            What we collect, <span className="font-display italic">and why</span>
-          </>
-        }
-        lede={
-          <>
-            A site that asks people to be honest about their college had better
-            be honest about what it does with their data. This page describes
-            what thaha actually stores when it runs — no more and no less.
-          </>
-        }
-      />
+    <div className="mx-auto max-w-[720px] px-4 py-12 sm:px-6">
+      <h1 className="display display-1">The privacy promise</h1>
+      <p className="meta mt-2">Short, because there isn&apos;t much to disclose.</p>
 
-      <Clauses>
-        <Callout>
-          <strong>This build is a demo and stores no accounts.</strong> With the
-          demo dataset active, account creation, review submission and
-          verification are disabled, so nothing you type here is persisted to a
-          database. The commitments below describe the live system the product
-          is built to become.
-        </Callout>
-
-        <Clause n="01" title="What we store">
-          <Bullets>
-            <li>
-              <strong>Account.</strong> Your email address and a password. The
-              password is stored only as a one-way hash by our authentication
-              provider — we never see or keep the password itself.
-            </li>
-            <li>
-              <strong>Profile.</strong> The display name you choose, and, if you
-              are verified, the course and batch year attached to your public
-              badge.
-            </li>
-            <li>
-              <strong>Contributions.</strong> Reviews, threads, replies and votes
-              you post, linked to your account. This is what makes them
-              accountable and what lets you edit or withdraw them.
-            </li>
-            <li>
-              <strong>Verification evidence.</strong> If you apply for a badge,
-              the proof you submit is stored separately from your public
-              profile, restricted to the verification process, and given a
-              deletion date. See clause 04.
-            </li>
-          </Bullets>
-        </Clause>
-
-        <Clause n="02" title="What stays on your device">
-          <Bullets>
-            <li>
-              <strong>Theme choice</strong> and your{" "}
-              <strong>recent searches</strong> are saved in your browser&apos;s
-              local storage. They are never sent to our servers, and clearing
-              your browser data removes them.
-            </li>
-            <li>
-              <strong>A session cookie</strong> keeps you signed in. It is
-              HTTP-only and is only used to recognise your session — not to
-              track you across other sites.
-            </li>
-          </Bullets>
-        </Clause>
-
-        <Clause n="03" title="Rate limiting">
-          <p>
-            Public forms (sign-in, review submission, verification) are rate
-            limited per connection so one host can&apos;t flood them. The key is
-            a trimmed form of the request&apos;s IP address, held in memory for
-            the length of the time window and not written to any database. It is
-            a fairness bucket, not an identity.
+      <div className="mt-10 space-y-10 text-[1.02rem] leading-relaxed">
+        <section>
+          <h2 className="display display-2">What we store</h2>
+          <p className="mt-3">
+            What you publish, and nothing attached to you: the text of your post, the mood you
+            chose, the timestamp, and the felt/report counts. That&apos;s a public post —{" "}
+            {storageMode() === "supabase"
+              ? "stored on Supabase's free tier"
+              : "held in the demo wall's memory"}
+            . If Supabase is configured, it exists to hold published content; it never receives
+            identity data because identity data never exists.
           </p>
-        </Clause>
+        </section>
 
-        <Clause n="04" title="Verification material is private">
-          <p>
-            Verification evidence — the document or detail that proves you were
-            enrolled — is the one genuinely sensitive thing this service might
-            hold, and it is walled off deliberately:
+        <section>
+          <h2 className="display display-2">What we never store</h2>
+          <ul className="mt-4 space-y-2.5">
+            {NEVER.map((line) => (
+              <li key={line} className="flex items-start gap-3">
+                <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="display display-2">The verification, precisely</h2>
+          <p className="mt-3">
+            When you verify, your ID photo is decoded in your browser. An OCR engine (loaded
+            from a public CDN) reads it <em>in that tab</em>. We look for your college&apos;s
+            name in the text. What crosses the network is exactly two numbers: a match score
+            and how long the scan took. The image is then zeroed from memory.
           </p>
-          <Bullets>
-            <li>
-              It is stored separately from your public profile and from your
-              reviews.
-            </li>
-            <li>
-              It is readable only by the verification process, not by other
-              users, not by moderators acting on content, and not by the public
-              side of the site.
-            </li>
-            <li>
-              The badge everyone else sees contains only your course and year —
-              never your legal name, student ID, document image or private
-              email.
-            </li>
-            <li>It carries a retention date, after which it is purged.</li>
-          </Bullets>
-        </Clause>
-
-        <Clause n="05" title="What we never log">
-          <p>
-            We keep operational logs — errors, failed jobs, moderation events —
-            because a service you can&apos;t debug is a service you can&apos;t
-            trust. Verification material is the forbidden category: names,
-            student IDs, emails, document hashes and evidence file keys are
-            filtered out before anything is logged. Log records are built from
-            an allow-list, not scrubbed after the fact.
+          <p className="mt-3">
+            In return you get a signed token that contains: a version number, the college slug,
+            a random ID generated at verification time, and an expiry (90 days). It lives in
+            your browser&apos;s local storage. It cannot be traced back to you by us, because
+            there is nothing on our side to trace it to. Burn it anytime from the{" "}
+            <Link href="/verify" className="link-accent">
+              verify page
+            </Link>
+            .
           </p>
-        </Clause>
+        </section>
 
-        <Clause n="06" title="What we don't do">
-          <Bullets>
-            <li>No selling or renting your data.</li>
-            <li>
-              No advertising trackers, and no third-party analytics in this
-              build.
-            </li>
-            <li>
-              No using your review to market a college, or showing a college who
-              you are.
-            </li>
-          </Bullets>
-        </Clause>
-
-        <Clause n="07" title="Your control">
-          <p>
-            You can edit or withdraw your contributions, and you can ask for
-            your account and its data to be deleted. Deleting your account
-            removes your profile and personal details; contributions may be kept
-            in anonymised form so that a college&apos;s record doesn&apos;t
-            silently change. Verification evidence is deleted on request and at
-            its retention date regardless.
+        <section>
+          <h2 className="display display-2">Moderation</h2>
+          <p className="mt-3">
+            Five reports bury a post automatically. Naming a private individual is the one
+            thing the wall won&apos;t carry — rage at institutions, systems and prices; not at
+            your classmate. Rate limits (five posts a day per proof) keep a bad afternoon from
+            flooding the wall.
           </p>
-        </Clause>
+        </section>
 
-        <Clause n="08" title="Contact">
-          <p>
-            Questions about any of this belong in{" "}
-            <Link href="/discussions">the discussions</Link>, where the answer is
-            visible to everyone who has the same question.
-          </p>
-        </Clause>
-
-        <CrossLinks
-          links={[
-            { label: "Terms", href: "/terms" },
-            { label: "How evidence works", href: "/how-it-works" },
-            { label: "Moderation policy", href: "/moderation" },
-          ]}
-        />
-      </Clauses>
-    </main>
+        <section>
+          <h2 className="display display-2">The whole policy</h2>
+          <div className="mt-4 rounded-3xl border border-hairline bg-accent-wash p-6 text-center">
+            <p className="text-[1.15rem] font-semibold">We can&apos;t sell your data. We don&apos;t have any.</p>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }

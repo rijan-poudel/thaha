@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-30T08:15:00Z",
+  "title": "Design System: thaha",
+  "extensions": {
+    "colorMeta": {
+      "tangerine": {
+        "role": "primary",
+        "displayName": "Tangerine",
+        "canonical": "#E8531A",
+        "tonalRamp": [
+          "oklch(15% 0.05 41)",
+          "oklch(25% 0.085 41)",
+          "oklch(35% 0.12 41)",
+          "oklch(45% 0.155 41)",
+          "oklch(55% 0.185 41)",
+          "oklch(63% 0.2 41)",
+          "oklch(75% 0.18 41)",
+          "oklch(90% 0.115 41)"
+        ]
+      },
+      "tangerine-hover": {
+        "role": "primary",
+        "displayName": "Burnt Tangerine",
+        "canonical": "#D2480E",
+        "tonalRamp": [
+          "oklch(15% 0.048 40)",
+          "oklch(25% 0.082 40)",
+          "oklch(35% 0.115 40)",
+          "oklch(45% 0.15 40)",
+          "oklch(53% 0.175 40)",
+          "oklch(61% 0.19 40)",
+          "oklch(74% 0.175 40)",
+          "oklch(90% 0.11 40)"
+        ]
+      },
+      "tangerine-deep": {
+        "role": "primary",
+        "displayName": "Deep Tangerine",
+        "canonical": "#C24209",
+        "tonalRamp": [
+          "oklch(15% 0.045 38)",
+          "oklch(24% 0.078 38)",
+          "oklch(33% 0.11 38)",
+          "oklch(43% 0.142 38)",
+          "oklch(51% 0.165 38)",
+          "oklch(58% 0.175 38)",
+          "oklch(72% 0.165 38)",
+          "oklch(88% 0.105 38)"
+        ]
+      },
+      "tangerine-wash": {
+        "role": "primary",
+        "displayName": "Felt Wash",
+        "canonical": "rgba(232, 83, 26, 0.14)",
+        "tonalRamp": [
+          "oklch(15% 0.05 41)",
+          "oklch(25% 0.085 41)",
+          "oklch(35% 0.12 41)",
+          "oklch(45% 0.155 41)",
+          "oklch(55% 0.185 41)",
+          "oklch(63% 0.2 41)",
+          "oklch(75% 0.18 41)",
+          "oklch(93% 0.06 41)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Charcoal Ink",
+        "canonical": "#26231F",
+        "tonalRamp": [
+          "oklch(15% 0.008 80)",
+          "oklch(24% 0.01 80)",
+          "oklch(33% 0.011 80)",
+          "oklch(42% 0.012 80)",
+          "oklch(52% 0.013 80)",
+          "oklch(62% 0.013 80)",
+          "oklch(75% 0.012 80)",
+          "oklch(90% 0.01 80)"
+        ]
+      },
+      "soft-ink": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#6B655C",
+        "tonalRamp": [
+          "oklch(15% 0.009 78)",
+          "oklch(25% 0.011 78)",
+          "oklch(35% 0.013 78)",
+          "oklch(45% 0.014 78)",
+          "oklch(55% 0.015 78)",
+          "oklch(65% 0.015 78)",
+          "oklch(78% 0.013 78)",
+          "oklch(91% 0.01 78)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#FAF7F2",
+        "tonalRamp": [
+          "oklch(15% 0.006 90)",
+          "oklch(26% 0.007 90)",
+          "oklch(37% 0.008 90)",
+          "oklch(48% 0.008 90)",
+          "oklch(59% 0.009 90)",
+          "oklch(71% 0.009 90)",
+          "oklch(84% 0.008 90)",
+          "oklch(96% 0.007 90)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.002 90)",
+          "oklch(26% 0.002 90)",
+          "oklch(37% 0.002 90)",
+          "oklch(48% 0.002 90)",
+          "oklch(59% 0.003 90)",
+          "oklch(71% 0.003 90)",
+          "oklch(85% 0.002 90)",
+          "oklch(100% 0 90)"
+        ]
+      },
+      "paper-dim": {
+        "role": "neutral",
+        "displayName": "Oat Dim",
+        "canonical": "#F1ECE3",
+        "tonalRamp": [
+          "oklch(15% 0.008 85)",
+          "oklch(26% 0.009 85)",
+          "oklch(37% 0.01 85)",
+          "oklch(48% 0.011 85)",
+          "oklch(59% 0.012 85)",
+          "oklch(71% 0.013 85)",
+          "oklch(84% 0.014 85)",
+          "oklch(95% 0.013 85)"
+        ]
+      },
+      "midnight": {
+        "role": "neutral",
+        "displayName": "Midnight",
+        "canonical": "#1C1916",
+        "tonalRamp": [
+          "oklch(12% 0.007 75)",
+          "oklch(20% 0.008 75)",
+          "oklch(30% 0.009 75)",
+          "oklch(40% 0.01 75)",
+          "oklch(50% 0.011 75)",
+          "oklch(62% 0.011 75)",
+          "oklch(76% 0.01 75)",
+          "oklch(90% 0.008 75)"
+        ]
+      },
+      "danger": {
+        "role": "danger",
+        "displayName": "Burnt Brick",
+        "canonical": "#B3341C",
+        "tonalRamp": [
+          "oklch(15% 0.04 30)",
+          "oklch(22% 0.07 30)",
+          "oklch(30% 0.1 30)",
+          "oklch(38% 0.13 30)",
+          "oklch(46% 0.155 30)",
+          "oklch(54% 0.16 30)",
+          "oklch(67% 0.14 30)",
+          "oklch(82% 0.09 30)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero statements only — one or two sentence-case sentences, Bricolage 800, clamp(2.4rem, 6.2vw, 4.9rem), tracking -0.032em."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section openers — 'Fresh off the wall', 'Pick your poison'. Bricolage 800, clamp(1.9rem, 4.2vw, 3rem)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card headings and form questions — 'Which college do you survive?'. Bricolage 800, clamp(1.4rem, 2.6vw, 1.85rem)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs and rant lines (1.02rem in cards). Bricolage 400, 1rem/1.6; prose measures 32-36rem."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Meta rows, timestamps, captions, helpers (.meta, 0.84rem/500, Soft Ink) and chips (0.78rem/600). Always sentence case."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px rgba(38, 35, 31, 0.05), 0 8px 24px rgba(38, 35, 31, 0.07)",
+        "purpose": "Every resting card and ghost button. Dark: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.25)."
+      },
+      {
+        "name": "card-hover",
+        "value": "0 2px 4px rgba(38, 35, 31, 0.06), 0 12px 32px rgba(38, 35, 31, 0.1)",
+        "purpose": "Cards and ghost buttons on hover — 1px lift, deeper warmth. Dark: 0 2px 4px rgba(0,0,0,0.35), 0 12px 32px rgba(0,0,0,0.35)."
+      },
+      {
+        "name": "primary-glow",
+        "value": "0 1px 2px rgba(38, 35, 31, 0.12), 0 6px 16px rgba(232, 83, 26, 0.22)",
+        "purpose": "The tangerine button's warmth at rest; drops to the 1px layer on press."
+      },
+      {
+        "name": "primary-glow-hover",
+        "value": "0 2px 4px rgba(38, 35, 31, 0.12), 0 10px 24px rgba(232, 83, 26, 0.28)",
+        "purpose": "Primary button hover — deeper tangerine glow with the 1px lift."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-settle",
+        "value": "cubic-bezier(0.2, 0.9, 0.3, 1)",
+        "purpose": "Default easing for color and translate transitions (buttons, hairlines, the felt wash)."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Entrance easing — a soft spring settle, no slamming."
+      },
+      {
+        "name": "crawl",
+        "value": "crawl 44s linear infinite",
+        "purpose": "The content ticker loop (translateX 0 to -50%, duplicated track). Pauses on hover; stills under prefers-reduced-motion."
+      },
+      {
+        "name": "card-in",
+        "value": "card-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both",
+        "purpose": "New-post entrance: opacity 0, translateY(14px) scale(0.98) to rest. Disabled under reduced motion."
+      },
+      {
+        "name": "pop-in",
+        "value": "pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both",
+        "purpose": "Success pop for the Posted chip, Burning chip, and the verified check: scale 0.8 to 1."
+      },
+      {
+        "name": "burn-away",
+        "value": "burn-away 1.15s ease-in forwards",
+        "purpose": "The ID photo dissolving on-device after reading: brightens, then blurs, darkens and sinks. Reduced motion freezes it at opacity 0.1."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Pill Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one tangerine action — primary CTAs like 'Scream about yours'. Midnight label, warm glow, 1px lift on hover.",
+      "html": "<button class=\"ds-btn-primary\">Scream about yours</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 1rem 'Bricolage Grotesque', system-ui, sans-serif; background: var(--accent, #E8531A); color: #1c1916; border: none; border-radius: 999px; padding: 12px 24px; cursor: pointer; box-shadow: 0 1px 2px rgba(38,35,31,0.12), 0 6px 16px rgba(232,83,26,0.22); transition: background-color 140ms cubic-bezier(0.2,0.9,0.3,1), translate 140ms cubic-bezier(0.2,0.9,0.3,1), box-shadow 140ms cubic-bezier(0.2,0.9,0.3,1); } .ds-btn-primary:hover { background: var(--accent-hover, #D2480E); translate: 0 -1px; box-shadow: 0 2px 4px rgba(38,35,31,0.12), 0 10px 24px rgba(232,83,26,0.28); } .ds-btn-primary:active { translate: 0 1px; box-shadow: 0 1px 2px rgba(38,35,31,0.12); } .ds-btn-primary:focus-visible { outline: 2.5px solid var(--accent, #E8531A); outline-offset: 2px; } .ds-btn-primary:disabled { background: var(--bg-dim, #F1ECE3); color: var(--fg-soft, #6B655C); box-shadow: none; translate: 0 0; cursor: not-allowed; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "The quiet secondary — Card White pill with a hairline border, used for 'Read the wall first' and photo pickers.",
+      "html": "<button class=\"ds-btn-ghost\">Read the wall first</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 1rem 'Bricolage Grotesque', system-ui, sans-serif; background: var(--bg-raise, #FFFFFF); color: var(--fg, #26231F); border: 1px solid var(--hairline, rgba(38,35,31,0.1)); border-radius: 999px; padding: 12px 24px; cursor: pointer; box-shadow: var(--shadow-card, 0 1px 2px rgba(38,35,31,0.05), 0 8px 24px rgba(38,35,31,0.07)); transition: border-color 140ms cubic-bezier(0.2,0.9,0.3,1), translate 140ms cubic-bezier(0.2,0.9,0.3,1), box-shadow 140ms cubic-bezier(0.2,0.9,0.3,1); } .ds-btn-ghost:hover { border-color: rgba(38,35,31,0.3); translate: 0 -1px; box-shadow: 0 2px 4px rgba(38,35,31,0.06), 0 12px 32px rgba(38,35,31,0.1); } .ds-btn-ghost:focus-visible { outline: 2.5px solid var(--accent, #E8531A); outline-offset: 2px; }"
+    },
+    {
+      "name": "Rant Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The signature wall card — mood chip, per-sentence felt-marked lines, hairline footer with the felt pill. The lit line shows the wash + hl-ink flip.",
+      "html": "<article class=\"ds-rant-card\">\n  <span class=\"ds-chip\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\"/><path d=\"M6.2 8.6l4 1.4\"/><path d=\"M17.8 8.6l-4 1.4\"/><path d=\"M8 16.4c1.2-1.6 6.8-1.6 8 0\"/><path d=\"M10 11.2l-.6 1.6\"/><path d=\"M14 11.2l.6 1.6\"/></svg>furious</span>\n  <p class=\"ds-rant-body\">\n    <button type=\"button\" class=\"ds-hl is-lit\">BBA fee went 2,80,000 to 3,40,000 in two years.</button>\n    <button type=\"button\" class=\"ds-hl\">My father's salary went up by exactly zero.</button>\n  </p>\n  <footer class=\"ds-rant-footer\">\n    <span class=\"ds-meta\"><a class=\"ds-college\" href=\"#\">Chautari</a> · yesterday</span>\n    <span class=\"ds-rant-actions\">\n      <button type=\"button\" class=\"ds-felt\" aria-label=\"felt — 106 students felt this\">felt. <span aria-hidden=\"true\">×</span> <span class=\"ds-felt-count\">106</span></button>\n      <button type=\"button\" class=\"ds-report\">report</button>\n    </span>\n  </footer>\n</article>",
+      "css": ".ds-rant-card { max-width: 420px; background: var(--bg-raise, #FFFFFF); color: var(--fg, #26231F); border: 1px solid var(--hairline, rgba(38,35,31,0.1)); border-radius: 20px; box-shadow: var(--shadow-card, 0 1px 2px rgba(38,35,31,0.05), 0 8px 24px rgba(38,35,31,0.07)); padding: 24px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; } .ds-rant-card .ds-chip { margin-bottom: 12px; } .ds-rant-body { margin: 0; } .ds-hl { position: relative; z-index: 0; display: inline; margin-right: 0.35em; text-align: left; background: none; border: none; padding: 0; font: 400 1.02rem/1.6 'Bricolage Grotesque', system-ui, sans-serif; color: inherit; cursor: pointer; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; } .ds-hl::before { content: \"\"; position: absolute; z-index: -1; inset: 0.06em -0.3em; border-radius: 8px; background: var(--accent-wash, rgba(232,83,26,0.14)); opacity: 0; transform: scaleX(0.6); transform-origin: left center; transition: opacity 0.4s cubic-bezier(0.2,0.9,0.3,1), transform 0.45s cubic-bezier(0.2,0.9,0.3,1); } .ds-hl:hover::before { opacity: 1; transform: scaleX(1); } .ds-hl.is-lit { color: var(--hl-ink, #26231F); } .ds-hl.is-lit::before { opacity: 1; transform: scaleX(1); } .ds-rant-footer { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--hairline, rgba(38,35,31,0.1)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; } .ds-rant-actions { display: inline-flex; align-items: center; gap: 8px; } .ds-meta { font-size: 0.84rem; font-weight: 500; line-height: 1.5; color: var(--fg-soft, #6B655C); } .ds-college { color: var(--accent-text, #C24209); font-weight: 600; text-decoration: none; } .ds-college:hover { color: var(--fg, #26231F); } .ds-felt { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 12px; font: 600 0.8rem 'Bricolage Grotesque', system-ui, sans-serif; background: transparent; color: var(--fg, #26231F); border: 1px solid var(--hairline, rgba(38,35,31,0.1)); cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color 140ms cubic-bezier(0.2,0.9,0.3,1), color 140ms cubic-bezier(0.2,0.9,0.3,1); } .ds-felt:hover { background: var(--bg-dim, #F1ECE3); } .ds-felt.is-mine { background: var(--accent, #E8531A); color: #1c1916; border-color: var(--accent, #E8531A); } .ds-report { background: none; border: none; padding: 0; cursor: pointer; font: 500 0.75rem 'Bricolage Grotesque', system-ui, sans-serif; color: var(--fg-soft, #6B655C); } .ds-report:hover { color: var(--danger, #B3341C); }"
+    },
+    {
+      "name": "Mood Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "The pill family — Oat Dim mood tag, outline verified badge, and the composer's one-at-a-time mood selector (selected = tangerine).",
+      "html": "<p class=\"ds-chip-row\">\n  <span class=\"ds-chip\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\"/><path d=\"M6.2 8.6l4 1.4\"/><path d=\"M17.8 8.6l-4 1.4\"/><path d=\"M8 16.4c1.2-1.6 6.8-1.6 8 0\"/><path d=\"M10 11.2l-.6 1.6\"/><path d=\"M14 11.2l.6 1.6\"/></svg>furious</span>\n  <span class=\"ds-chip ds-chip-outline\"><span class=\"ds-chip-dot\" aria-hidden=\"true\"></span>verified · Chautari</span>\n  <button type=\"button\" class=\"ds-chip-select\" aria-pressed=\"false\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\"/><path d=\"M7.2 10.2c.7-.8 1.9-.8 2.6 0\"/><path d=\"M14.2 10.2c.7-.8 1.9-.8 2.6 0\"/><path d=\"M8.6 14.6c2 1.8 4.8 1.8 6.8 0\"/></svg>fine</button>\n  <button type=\"button\" class=\"ds-chip-select\" aria-pressed=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\"/><path d=\"M6.2 8.6l4 1.4\"/><path d=\"M17.8 8.6l-4 1.4\"/><path d=\"M8 16.4c1.2-1.6 6.8-1.6 8 0\"/><path d=\"M10 11.2l-.6 1.6\"/><path d=\"M14 11.2l.6 1.6\"/></svg>furious</button>\n</p>",
+      "css": ".ds-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: var(--bg-dim, #F1ECE3); color: var(--fg, #26231F); font-size: 0.78rem; font-weight: 600; padding: 5px 12px; } .ds-chip-outline { background: transparent; border: 1px solid var(--hairline, rgba(38,35,31,0.1)); padding: 4px 11px; transition: border-color 140ms cubic-bezier(0.2,0.9,0.3,1); } .ds-chip-outline:hover { border-color: var(--accent, #E8531A); } .ds-chip-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent, #E8531A); } .ds-chip-select { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 8px 14px; font: 600 0.82rem 'Bricolage Grotesque', system-ui, sans-serif; background: transparent; color: var(--fg, #26231F); border: 1px solid var(--hairline, rgba(38,35,31,0.1)); cursor: pointer; transition: background-color 140ms cubic-bezier(0.2,0.9,0.3,1), color 140ms cubic-bezier(0.2,0.9,0.3,1), border-color 140ms cubic-bezier(0.2,0.9,0.3,1); } .ds-chip-select:hover { background: var(--bg-dim, #F1ECE3); } .ds-chip-select:focus-visible { outline: 2.5px solid var(--accent, #E8531A); outline-offset: 2px; } .ds-chip-select[aria-pressed=\"true\"] { background: var(--accent, #E8531A); color: #1c1916; border-color: var(--accent, #E8531A); }"
+    },
+    {
+      "name": "Meta Text",
+      "kind": "custom",
+      "refersTo": "link-accent",
+      "description": "The quiet caption voice — Soft Ink meta with Deep Tangerine college links and bold ink emphasis for counts.",
+      "html": "<p class=\"ds-meta-demo\">one post from the demo wall — <strong>3,160 felt marks</strong> so far · <a class=\"ds-college\" href=\"#\">Chautari</a> · yesterday</p>",
+      "css": ".ds-meta-demo { font: 500 0.84rem/1.5 'Bricolage Grotesque', system-ui, sans-serif; color: var(--fg-soft, #6B655C); margin: 0; } .ds-meta-demo strong { color: var(--fg, #26231F); font-weight: 700; font-variant-numeric: tabular-nums; } .ds-college { color: var(--accent-text, #C24209); font-weight: 600; text-decoration: none; border-radius: 4px; } .ds-college:hover { color: var(--fg, #26231F); } .ds-college:focus-visible { outline: 2.5px solid var(--accent, #E8531A); outline-offset: 2px; }"
+    },
+    {
+      "name": "Crawl Strip",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "The quiet ticker — Oat Dim, hairline-bordered strip of rant fragments with Deep Tangerine mood faces. 44s loop; pauses on hover.",
+      "html": "<div class=\"ds-crawl\">\n  <div class=\"ds-crawl-track\">\n    <div class=\"ds-crawl-row\">\n      <span class=\"ds-crawl-item\"><svg class=\"ds-crawl-face\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\"/><path d=\"M6.2 8.6l4 1.4\"/><path d=\"M17.8 8.6l-4 1.4\"/><path d=\"M8 16.4c1.2-1.6 6.8-1.6 8 0\"/><path d=\"M10 11.2l-.6 1.6\"/><path d=\"M14 11.2l.6 1.6\"/></svg><span class=\"ds-crawl-quote\">“BBA fee went 2,80,000 to 3,40,000 in two years.”</span><span class=\"ds-crawl-src\">— Chautari · furious</span></span>\n      <span class=\"ds-crawl-item\"><svg class=\"ds-crawl-face\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\"/><path d=\"M6.4 10.4c.9-.9 2.3-.9 3.2 0\"/><path d=\"M14.4 10.4c.9-.9 2.3-.9 3.2 0\"/><path d=\"M8.2 16.6c1.3-.9 2.4.6 3.8 0 1.4-.6 2.5.9 3.8 0\"/></svg><span class=\"ds-crawl-quote\">“Results came 14 months after the exam.”</span><span class=\"ds-crawl-src\">— Pashupati · furious</span></span>\n    </div>\n    <div class=\"ds-crawl-row\" aria-hidden=\"true\">\n      <span class=\"ds-crawl-item\"><svg class=\"ds-crawl-face\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\"/><path d=\"M6.2 8.6l4 1.4\"/><path d=\"M17.8 8.6l-4 1.4\"/><path d=\"M8 16.4c1.2-1.6 6.8-1.6 8 0\"/><path d=\"M10 11.2l-.6 1.6\"/><path d=\"M14 11.2l.6 1.6\"/></svg><span class=\"ds-crawl-quote\">“BBA fee went 2,80,000 to 3,40,000 in two years.”</span><span class=\"ds-crawl-src\">— Chautari · furious</span></span>\n      <span class=\"ds-crawl-item\"><svg class=\"ds-crawl-face\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.2\"/><path d=\"M6.4 10.4c.9-.9 2.3-.9 3.2 0\"/><path d=\"M14.4 10.4c.9-.9 2.3-.9 3.2 0\"/><path d=\"M8.2 16.6c1.3-.9 2.4.6 3.8 0 1.4-.6 2.5.9 3.8 0\"/></svg><span class=\"ds-crawl-quote\">“Results came 14 months after the exam.”</span><span class=\"ds-crawl-src\">— Pashupati · furious</span></span>\n    </div>\n  </div>\n</div>",
+      "css": ".ds-crawl { overflow: hidden; border-top: 1px solid var(--hairline, rgba(38,35,31,0.1)); border-bottom: 1px solid var(--hairline, rgba(38,35,31,0.1)); background: var(--bg-dim, #F1ECE3); padding: 12px 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; } .ds-crawl:hover .ds-crawl-track { animation-play-state: paused; } .ds-crawl-track { display: inline-flex; align-items: center; white-space: nowrap; animation: ds-crawl 44s linear infinite; will-change: transform; } @keyframes ds-crawl { from { transform: translateX(0); } to { transform: translateX(-50%); } } .ds-crawl-row { display: flex; flex-shrink: 0; align-items: center; } .ds-crawl-item { display: flex; align-items: center; font-size: 0.875rem; font-weight: 500; color: var(--fg, #26231F); } .ds-crawl-face { margin: 0 14px; color: var(--accent-text, #C24209); flex-shrink: 0; } .ds-crawl-quote { padding: 0 6px; } .ds-crawl-src { padding: 0 6px; color: var(--fg-soft, #6B655C); } @media (prefers-reduced-motion: reduce) { .ds-crawl-track { animation: none; } }"
+    },
+    {
+      "name": "Textarea",
+      "kind": "input",
+      "refersTo": "textarea",
+      "description": "The composer's rant field — Oat Dim fill, 16px radius; focus flips the border to tangerine and lifts the fill to Card White.",
+      "html": "<textarea class=\"ds-textarea\" rows=\"4\" placeholder=\"What happened? What did it cost you? Name no one, spare no detail.\" aria-label=\"your rant\"></textarea>",
+      "css": ".ds-textarea { width: 100%; min-height: 120px; resize: vertical; border-radius: 16px; border: 1px solid var(--hairline, rgba(38,35,31,0.1)); background: var(--bg-dim, #F1ECE3); padding: 16px; font: 400 1rem/1.625 'Bricolage Grotesque', system-ui, sans-serif; color: var(--fg, #26231F); caret-color: var(--fg, #26231F); transition: border-color 140ms cubic-bezier(0.2,0.9,0.3,1), background-color 140ms cubic-bezier(0.2,0.9,0.3,1); } .ds-textarea::placeholder { color: var(--fg-soft, #6B655C); opacity: 1; } .ds-textarea:focus { border-color: var(--accent, #E8531A); background: var(--bg-raise, #FFFFFF); outline: none; } .ds-textarea:focus-visible { outline: 2.5px solid var(--accent, #E8531A); outline-offset: 2px; }"
+    },
+    {
+      "name": "Stepper Indicator",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "The verify flow's 3-step rail — tangerine current step, wash-and-deep done step with a check, Oat Dim todo, hairline connectors.",
+      "html": "<ol class=\"ds-stepper\" aria-label=\"step 2 of 3\">\n  <li class=\"ds-step is-done\">\n    <span class=\"ds-step-dot\" aria-hidden=\"true\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12.5l5 5L20 6.5\"/></svg></span>\n    <span class=\"ds-step-label\">Your college</span>\n    <span class=\"ds-step-rail\" aria-hidden=\"true\"></span>\n  </li>\n  <li class=\"ds-step is-current\" aria-current=\"step\">\n    <span class=\"ds-step-dot\" aria-hidden=\"true\">2</span>\n    <span class=\"ds-step-label\">Check your ID</span>\n    <span class=\"ds-step-rail\" aria-hidden=\"true\"></span>\n  </li>\n  <li class=\"ds-step is-todo\">\n    <span class=\"ds-step-dot\" aria-hidden=\"true\">3</span>\n    <span class=\"ds-step-label\">You're in</span>\n  </li>\n</ol>",
+      "css": ".ds-stepper { display: flex; align-items: center; gap: 8px; list-style: none; margin: 0 0 32px; padding: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; } .ds-step { display: flex; flex: 1; align-items: center; gap: 8px; } .ds-step:last-child { flex: 0; } .ds-step-dot { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; font-size: 0.78rem; font-weight: 700; } .ds-step.is-done .ds-step-dot { background: var(--accent-wash, rgba(232,83,26,0.14)); color: var(--accent-text, #C24209); } .ds-step.is-current .ds-step-dot { background: var(--accent, #E8531A); color: #1c1916; } .ds-step.is-todo .ds-step-dot { background: var(--bg-dim, #F1ECE3); color: var(--fg-soft, #6B655C); } .ds-step-label { font-size: 0.82rem; font-weight: 600; color: var(--fg, #26231F); } .ds-step.is-todo .ds-step-label { color: var(--fg-soft, #6B655C); } .ds-step-rail { height: 1px; flex: 1; background: var(--hairline, rgba(38,35,31,0.1)); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Soft Loud — the friend who tells you the brutal thing, gently",
+    "overview": "thaha is an anonymous wall where verified Nepali students say what college actually did to them. The interface is the warm, rounded friend; the posts are the loud, specific truth. Every surface is calm charcoal ink on warm paper with rounded corners and one tangerine accent, so that when a rant says \"My father's salary went up by exactly zero,\" the sentence lands with no typographic noise around it. Anger lives in the words and the mood data — never in the type, the color, or the decoration.\n\nThe system refuses both of its neighbors: the category default (a SaaS discovery dashboard with gradient heroes and blue CTAs) and the rejected protest-zine costume (tilted photocopies, tape, stamps, marker scrawl, typewriter faces). There is exactly one display family, one accent, one shadow scale, and one measured contrast ledger. Warmth comes from hue and radius; conviction comes from weight (800) and from what the copy says.",
+    "keyCharacteristics": [
+      "One tangerine accent, spent only on what is alive: primary actions, active moods, felt marks, the dominant weather, fresh confirmations.",
+      "Charcoal ink on warm paper in light; cream on midnight in dark — both themes are the same world, different hour.",
+      "Bricolage Grotesque everywhere, 800 weight for display, always sentence case; the words carry the anger.",
+      "Rounded everything: 20px cards, 999px pills, 16px inner surfaces, 6px felt marks.",
+      "Depth is one soft warm shadow scale plus 1px hairlines — zero tilts, tape, stamps, grain, gradients, or hard offsets.",
+      "Every foreground/background pair ships with a measured WCAG ratio; the ledger is doctrine.",
+      "Motion is quiet and springy: a 44s crawl, a soft card-in, a felt wash that lands behind a line, an ID that burns on read."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Tangerine touches only what is alive: primary actions, active moods, felt marks, the dominant weather, fresh confirmations. Never decoration — not on borders, dividers, or chrome that isn't interactive.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measured Ledger Rule",
+        "body": "Every foreground/background pair in this system ships with a measured WCAG ratio in globals.css; no pair ships unmeasured. The ledger (measured — ship pairs only): Charcoal #26231F on Paper #FAF7F2 14.6:1 · Soft ink #6B655C on Paper 5.4:1 (small text ok) · Button ink #1C1916 on Tangerine #E8531A 4.74:1 (labels ≥4.5 ✓) · Deep Tangerine #C24209 on Paper 4.8:1 (small accent text ok) · Charcoal on solid felt wash #F8E0D4 12.4:1 · Cream #F2EDE6 on Midnight #1C1916 (dark) 15.0:1 · Soft #B3ACA1 on Midnight 7.8:1 · Tangerine #FF7A3D on Midnight 6.8:1 · Cream on dark felt wash #452A1D 11.3:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sentence-Case Rule",
+        "body": "Bricolage 800 carries display in sentence case; anger comes from the words. No all-caps shouting, no typewriter, no handwriting faces.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-Costume Refusal",
+        "body": "No tilts, tape, stamps, grain, gradients, or zero-blur offsets; depth is one soft warm shadow scale plus hairlines.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep tangerine on what is alive — primary actions, active moods, felt marks, the dominant weather, fresh confirmations — and let it stay rare; its scarcity is the point (The One Accent Rule).",
+      "**Do** ship every foreground/background pair with its measured WCAG ratio; copy pairs from the ledger in globals.css, never eyeball (The Measured Ledger Rule).",
+      "**Do** set display in Bricolage 800, sentence case, tracking −0.028 to −0.032em — and let the copy carry the anger (\"The brochure lied.\" needs no stamp).",
+      "**Do** flip felt-marked text to `--hl-ink` and land the wash behind it with the left-origin scaleX, so the highlight reads as drawn on, in both themes.",
+      "**Do** respect `prefers-reduced-motion`: still the crawl, drop the springs, freeze the burn."
+    ],
+    "donts": [
+      "**Don't** tilt, tape, stamp, grain, gradient, or hard-offset — no rotated cards, no photocopier texture, no zero-blur drop shadows (The Flat-Costume Refusal).",
+      "**Don't** shout in type: no all-caps display, no typewriter or handwriting faces, no marker scrawl (The Sentence-Case Rule).",
+      "**Don't** spend tangerine on decoration — borders, dividers, headings, or flat washes with nothing alive in them.",
+      "**Don't** ship an unmeasured color pair, above all in dark mode; a prior build broke exactly there.",
+      "**Don't** add a second accent or a second display face; one tangerine, one Bricolage, Noto Sans Devanagari only for the थ mark."
+    ]
+  }
+}
