@@ -262,6 +262,8 @@ export interface Reply {
   body: string;
   votes: number;
   verified?: boolean;
+  /** Live replies land .pending. — true while only the author/moderators see it. */
+  pending?: boolean;
 }
 
 export interface Thread {

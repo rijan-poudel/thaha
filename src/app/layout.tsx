@@ -1,74 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif, Syne } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
-import { SiteNav } from "@/components/layout/site-nav";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { MobileNav } from "@/components/layout/mobile-nav";
-import { THEME_KEY, themeScript } from "@/components/layout/theme-script";
 import { siteUrl } from "@/lib/site";
-import { assertDataIntegrity } from "@/lib/data/integrity";
 
-const ozik = Syne({
-  variable: "--font-ozik",
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  display: "swap",
-});
-
-const aeonik = Geist({
-  variable: "--font-aeonik",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-mono-family",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const TITLE = "thaha — know what a college is actually like";
+const TITLE = "Campus Nepal — the campus is online.";
 const DESCRIPTION =
-  "Real student experiences, program-level data, and evidence-backed summaries for colleges in Nepal. Know before you join.";
+  "Reviews and advice from Nepali college students — what to do, what to avoid, and why. The campus is online.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
     default: TITLE,
-    template: "%s · thaha",
+    template: "%s · Campus Nepal",
   },
   description: DESCRIPTION,
-  applicationName: "thaha",
-  authors: [{ name: "thaha" }],
-  creator: "thaha",
-  category: "education",
+  applicationName: "Campus Nepal",
+  authors: [{ name: "Campus Nepal" }],
+  creator: "Campus Nepal",
+  category: "social",
   openGraph: {
     type: "website",
-    siteName: "thaha",
+    siteName: "Campus Nepal",
     locale: "en_US",
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "thaha — evidence-first college discovery for Nepal" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: ["/opengraph-image"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
   formatDetection: { telephone: false, address: false, email: false },
 };
@@ -79,33 +34,40 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#122314" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0d0d" },
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  assertDataIntegrity();
+/**
+ * The root layout owns only what is truly global: the paper canvas, the
+ * system type stack and metadata. Route groups own their shells.
+ *
+ * Dynamic rendering is required, not optional: the CSP in src/proxy.ts issues
+ * a per-request nonce that Next stamps onto its own script tags during SSR —
+ * statically prerendered HTML can't carry a fresh nonce, hydration dies and
+ * the framer-motion feeds stay invisible at opacity 0.
+ */
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The nonce the proxy stamps on request headers — inline scripts need it
+  // explicitly under the CSP.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // Pre-paint theme bootstrap: stored choice, else the system preference.
+  // Runs before first paint so dark users never see a light flash.
+  const themeBootstrap = `(function(){try{var raw=localStorage.getItem("thaha:theme");var m=raw?JSON.parse(raw):null;if(m!=="dark"&&m!=="light"){m=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=m;}catch(e){}})();`;
 
   return (
-    <html
-      lang="en"
-      className={`${ozik.variable} ${aeonik.variable} ${instrument.variable} ${geistMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript(THEME_KEY) }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
-      <body className="grain flex min-h-screen flex-col bg-paper text-ink dark:bg-night dark:text-cream">
-        <a href="#main" className="skip-link rounded-[8px] bg-onyx-olive px-4 py-2 text-[0.75rem] font-medium tracking-wide text-pure-white">
+      <body>
+        <a href="#main" className="skipLink">
           Skip to content
         </a>
-        <SiteNav />
-        <div id="main" className="flex-1 pt-20">
-          {children}
-        </div>
-        <SiteFooter />
-        <MobileNav />
+        {children}
       </body>
     </html>
   );

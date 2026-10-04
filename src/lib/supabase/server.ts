@@ -24,6 +24,15 @@ export async function getSupabaseServerClient(): Promise<SupabaseClient> {
   const { url, publishableKey } = requireSupabase("publishable");
   const cookieStore = await cookies();
   return createServerClient(url, publishableKey, {
+    cookieOptions: {
+      // The sb-* cookie carries the access/refresh tokens. `secure` only in
+      // production: Safari refuses Secure cookies over http://localhost, which
+      // would silently break local sign-in. httpOnly stays off deliberately —
+      // @supabase/ssr's browser client must read this cookie from
+      // document.cookie to hydrate its own session (PKCE exchange, sign-out).
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
     cookies: {
       getAll() {
         return cookieStore.getAll();

@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Not project code: tooling worktrees, and the approved design prototype
+    // kept as a reference (campus-nepal 2).
+    ".delta/**",
+    ".impeccable/**",
+    "campus-nepal 2/**",
   ]),
 ]);
 

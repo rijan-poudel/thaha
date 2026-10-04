@@ -163,5 +163,11 @@ export const METRICS: Record<string, CollegeMetrics> = Object.fromEntries(
   Object.keys(profiles).map((id) => [id, buildMetrics(id)]),
 );
 
-export const metricsFor = (collegeId: string): CollegeMetrics =>
-  METRICS[collegeId] ?? buildMetrics(collegeId);
+/**
+ * Metrics exist ONLY where a hand-set archetype exists. Inventing scores for
+ * unknown ids (via buildMetrics) would render fabricated "pulse" numbers as
+ * data for any college outside the seed — the opposite of this product's one
+ * rule. Unknown ids get null, and the UI renders "no record".
+ */
+export const metricsFor = (collegeId: string): CollegeMetrics | null =>
+  METRICS[collegeId] ?? null;

@@ -6,19 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // Utility / authed / gated surfaces — nothing here is worth indexing,
-      // and /admin 404s unless explicitly enabled in dev.
-      disallow: [
-        "/admin",
-        "/compare",
-        "/contribute",
-        "/profile",
-        "/search",
-        "/sign-in",
-        "/sign-up",
-        "/verify",
-        "/auth/",
-      ],
+      // Personal surfaces — nothing here is worth indexing.
+      disallow: ["/profile", "/post/", "/u/"],
     },
     sitemap: `${siteUrl()}/sitemap.xml`,
   };

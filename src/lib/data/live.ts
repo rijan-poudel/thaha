@@ -82,16 +82,17 @@ export const LIVE_SIGNALS: LiveSignal[] = [
   { id: "ls10", kind: "mention", text: "Discussion rising: 'Is Aarambh worth Rs 160k/yr?'", timeLabel: "6h", collegeName: "Community" },
 ];
 
+// Kept distinct from the Pulse cards below the fold — the ticker is the
+// headline reel, not a second copy of the same six facts.
 export const TICKER_ITEMS = [
-  "Aarambh · Wi-Fi satisfaction ↑ 18%",
-  "Chautari · BBA fee now Rs 340,000/yr",
-  "KU vs TU for CSIT — 23 replies",
-  "Pashupati · result-delay complaints ↑",
-  "Kandara · merit-aid list published",
-  "Siddhartha · new networking lab",
-  "Suryadarshan · internship satisfaction ↑ 14%",
-  "Makalu · students asking about ward time",
-  "Islington vs Herald vs Chautari discussion",
+  "KU vs TU for computer engineering — 3 replies",
+  "Siddhartha · new networking lab on file",
+  "Islington vs Herald vs Chautari — comparison live",
+  "Triveni · community review filed · BIT Year 2",
+  "Makalu · alumni from Nursing '76 joined the record",
+  "Kandara · BBS '73 alumni review on file",
+  "Pashupati · washroom mentions easing after block-C work",
+  "Aarambh · verified CSIT student joined the record",
 ];
 
 export const EXPLORE_OPTIONS = {

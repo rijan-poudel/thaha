@@ -1,10 +1,3 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
-
 export function formatNepaliNumber(n: number): string {
   // approximate Devanagari numerals for display flourishes
   const map = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];

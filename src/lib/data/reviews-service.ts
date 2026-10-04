@@ -14,6 +14,7 @@
 // configured, so the demo/seed build renders the same pages without 500s.
 // ---------------------------------------------------------------------------
 import "server-only";
+import { cache } from "react";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -23,7 +24,7 @@ import { loggers } from "@/lib/observability/logger";
 import { DIMENSIONS } from "@/lib/data/dimensions";
 import { PROGRAMS } from "@/lib/data/programs";
 import { hasRole, type SessionUser } from "@/lib/auth/types";
-import { getCollege, collegePrograms, getCollegeBySlug } from "@/lib/data/db";
+import { getCollege, collegePrograms } from "@/lib/data/db";
 import type { Review, ReviewerTier, CollegeMetrics } from "@/lib/data/types";
 import type {
   ReviewRow,
@@ -56,23 +57,81 @@ const toPercent = (v: number) => (v + 1) * 50;
  * Is the Postgres layer actually usable? In seed mode (the default demo build)
  * there is no database, so every read here answers with an empty result rather
  * than throwing. Callers can then render one code path for both modes.
+ *
+ * Exported for the sibling services (threads, votes) — one definition of
+ * "the live datastore path is on", not three that can drift.
  */
-function realDataEnabled(): boolean {
+export function realDataEnabled(): boolean {
   return getDataSource() !== "seed" && Boolean(getSupabaseConfig("publishable"));
 }
 
-async function authorsFor(reviewerIds: string[]): Promise<Map<string, ReviewAuthorRow>> {
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Map a caller-supplied college reference onto a `colleges.id` (uuid). Pages
+ * resolve colleges through the seed catalog, whose ids are slugs; the reviews
+ * tables key on the uuid FK. The two worlds share the slug, so: a uuid goes
+ * through `id`, anything else through `slug`. (Filtering the uuid column with
+ * a non-uuid string would make Postgres itself error, not just match nothing.)
+ *
+ * Memoized per request: a single page render resolves the same college several
+ * times (reviews + metrics + stats all start from the seed slug), and each
+ * miss was another round trip.
+ *
+ * Exported for threads-service — the same catalog→uuid bridge governs every
+ * user-generated write path.
+ */
+export const resolveCollegeRef = cache(async (idOrSlug: string): Promise<string | null> => {
+  const supabase = await getSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("colleges")
+    .select("id")
+    .eq(UUID_RE.test(idOrSlug) ? "id" : "slug", idOrSlug)
+    .maybeSingle();
+  if (error) {
+    loggers.db.error("college lookup failed", { code: error.code });
+    return null;
+  }
+  return ((data as { id?: string } | null)?.id) ?? null;
+});
+
+/**
+ * Resolve a live college row's slug — for building revalidation paths, where a
+ * uuid from the DB has to map back to the route's slug segment.
+ */
+export const realCollegeSlugFor = cache(async (idOrSlug: string): Promise<string | null> => {
+  if (!realDataEnabled() || !idOrSlug) return null;
+  const supabase = await getSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("colleges")
+    .select("slug")
+    .eq(UUID_RE.test(idOrSlug) ? "id" : "slug", idOrSlug)
+    .maybeSingle();
+  if (error) {
+    loggers.db.error("college slug lookup failed", { code: error.code });
+    return null;
+  }
+  return ((data as { slug?: string } | null)?.slug) ?? null;
+});
+
+/** Batch public_profiles lookup — shared by every feed that renders authors. */
+export const authorsFor = cache(async (reviewerIds: string[]): Promise<Map<string, ReviewAuthorRow>> => {
   const ids = [...new Set(reviewerIds)];
   if (!ids.length) return new Map();
   const supabase = await getSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("public_profiles")
     .select("id, username, display_name, verification, verification_program, verification_batch, trust_tier")
     .in("id", ids);
+  if (error) {
+    // Reviews still render (author falls back to "student") but the gap must
+    // be visible in logs — a broken public_profiles read is not "no authors".
+    loggers.db.error("author lookup failed", { code: error.code });
+  }
   const map = new Map<string, ReviewAuthorRow>();
   for (const row of data ?? []) map.set(row.id as string, row as unknown as ReviewAuthorRow);
   return map;
-}
+});
 
 function toReview(row: ReviewRow, author: ReviewAuthorRow | undefined): Review {
   const dims: Record<string, number> = {};
@@ -104,25 +163,33 @@ function toReview(row: ReviewRow, author: ReviewAuthorRow | undefined): Review {
 // public reads (RLS-backed)
 // ---------------------------------------------------------------------------
 
-export async function getRealReviews(collegeId: string): Promise<Review[]> {
+export const getRealReviews = cache(async (collegeId: string): Promise<Review[]> => {
   if (!realDataEnabled()) return [];
+  const realCollegeId = await resolveCollegeRef(collegeId);
+  if (!realCollegeId) return [];
   const supabase = await getSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("reviews")
     .select("id, college_id, program_id, reviewer_id, batch, paid_fees, text, wish_iknew, overall_value, dimension_scores, tier, moderation, helpful_count, is_demo, created_at")
-    .eq("college_id", collegeId)
+    .eq("college_id", realCollegeId)
     .eq("moderation", "approved")
     .eq("is_demo", false)
     .order("created_at", { ascending: false });
+  if (error) {
+    // Degrading to "no reviews" is the documented read behavior, but a DB
+    // outage must never be indistinguishable from an empty queue in the logs.
+    loggers.db.error("review read failed", { code: error.code, collegeId });
+    return [];
+  }
 
-  const rows = (data ?? []) as unknown as ReviewRow[];
+  const rows = data as unknown as ReviewRow[];
   if (!rows.length) return [];
 
   const authors = await authorsFor(rows.map((r) => r.reviewer_id));
   return rows
     .map((r) => toReview(r, authors.get(r.reviewer_id)))
     .filter((r) => (r.text?.trim().length ?? 0) > 0);
-}
+});
 
 export interface RealReviewStats {
   total: number;
@@ -139,19 +206,20 @@ export function statsFrom(reviews: Review[]): RealReviewStats {
   return { total: reviews.length, verified, community: reviews.length - verified, avgValue };
 }
 
-/** Derive stats from an already-loaded review list — no second query. */
-export async function getRealStats(collegeId: string): Promise<RealReviewStats> {
-  return statsFrom(await getRealReviews(collegeId));
-}
-
 /** Real metrics (metric_scores) for a college — null when nothing published yet. */
-export async function getRealMetrics(collegeId: string): Promise<CollegeMetrics | null> {
+export const getRealMetrics = cache(async (collegeId: string): Promise<CollegeMetrics | null> => {
   if (!realDataEnabled()) return null;
+  const realCollegeId = await resolveCollegeRef(collegeId);
+  if (!realCollegeId) return null;
   const supabase = await getSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("metric_scores")
     .select("college_id, dimension_id, score, count, trend, as_of")
-    .eq("college_id", collegeId);
+    .eq("college_id", realCollegeId);
+  if (error) {
+    loggers.db.error("metric read failed", { code: error.code, collegeId });
+    return null;
+  }
 
   const rows = (data ?? []) as unknown as { college_id: string; dimension_id: string; score: number; count: number; trend: number; as_of: string }[];
   if (!rows.length) return null;
@@ -174,7 +242,7 @@ export async function getRealMetrics(collegeId: string): Promise<CollegeMetrics 
     responseBase,
     updated,
   };
-}
+});
 
 // ---------------------------------------------------------------------------
 // write path — submit a structured review
@@ -183,6 +251,7 @@ export async function getRealMetrics(collegeId: string): Promise<CollegeMetrics 
 // -1/+1 across any dimension the reviewer faced (absent = not experienced).
 const DIMENSION_JUDGMENT = z.record(z.string(), z.number().int().min(-1).max(1));
 const REVIEW_TEXT_MIN = 20;
+const REVIEW_TEXT_MAX = 4000;
 
 export interface SubmitReviewInput {
   collegeId: string;
@@ -199,17 +268,12 @@ export type SubmitReviewResult =
   | { ok: false; code: "auth" | "invalid" | "missing-college" | "duplicate" | "unknown"; error: string };
 
 export async function submitReview(input: SubmitReviewInput): Promise<SubmitReviewResult> {
-  const college = getCollege(input.collegeId);
-  if (!college) return { ok: false, code: "missing-college", error: "That college isn't in the file." };
-
-  const programs = collegePrograms(input.collegeId);
-  if (!programs.some((p) => p.programId === input.programId)) {
-    return { ok: false, code: "invalid", error: "Choose a program this college actually offers." };
-  }
-
   const text = input.text.trim();
   if (text.length < REVIEW_TEXT_MIN) {
     return { ok: false, code: "invalid", error: `A review needs substance — at least ${REVIEW_TEXT_MIN} characters.` };
+  }
+  if (text.length > REVIEW_TEXT_MAX) {
+    return { ok: false, code: "invalid", error: `Keep it under ${REVIEW_TEXT_MAX} characters — punchy dispatches read better.` };
   }
 
   const dims = DIMENSION_JUDGMENT.safeParse(input.dimensionScores);
@@ -221,11 +285,42 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
   }
 
   if (!realDataEnabled()) {
-    // In demo / seed build mode, provide instant local validation and demo success
+    // Demo / seed build: the seed catalog is the source of truth and nothing
+    // is stored — the confirmation page labels this outcome as a demo.
+    const college = getCollege(input.collegeId);
+    if (!college) return { ok: false, code: "missing-college", error: "That college isn't in the file." };
+    const programs = collegePrograms(input.collegeId);
+    if (!programs.some((p) => p.programId === input.programId)) {
+      return { ok: false, code: "invalid", error: "Choose a program this college actually offers." };
+    }
     return { ok: true, reviewId: `demo-${college.id}-${Date.now()}` };
   }
+
   const user = await getSessionUser();
   if (!user) return { ok: false, code: "auth", error: "Sign in to submit a review — the file needs shoulders, not ghosts." };
+
+  const supabase = await getSupabaseServerClient();
+
+  // reviews.college_id is a uuid FK to the live colleges table — the seed
+  // catalog's slug ids are not insertable, and a college that exists only in
+  // the seed is genuinely not reviewable. Same for the program association.
+  const realCollegeId = await resolveCollegeRef(input.collegeId.trim());
+  if (!realCollegeId) {
+    return { ok: false, code: "missing-college", error: "That college isn't in the live file yet — or the file couldn't be reached. Try again in a moment." };
+  }
+  const { data: programLink, error: programLinkErr } = await supabase
+    .from("college_programs")
+    .select("program_id")
+    .eq("college_id", realCollegeId)
+    .eq("program_id", input.programId)
+    .maybeSingle();
+  if (programLinkErr) {
+    loggers.db.error("college_programs lookup failed", { code: programLinkErr.code });
+    return { ok: false, code: "unknown", error: "Your review could not be saved. Try again in a moment." };
+  }
+  if (!programLink) {
+    return { ok: false, code: "invalid", error: "Choose a program this college actually offers." };
+  }
 
   const batch = input.batch ? String(input.batch).trim().slice(0, 20) : null;
   const wishIKnew = input.wishIKnew?.trim().slice(0, 500) || null;
@@ -238,11 +333,10 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
   const tier: DbTier = user.trustTier;
 
   // ---- persist through RLS (server client carries the session identity) ----
-  const supabase = await getSupabaseServerClient();
   const { data, error } = await supabase
     .from("reviews")
     .insert({
-      college_id: college.id,
+      college_id: realCollegeId,
       program_id: input.programId,
       reviewer_id: user.id,
       batch,
@@ -269,14 +363,14 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
     }
     // Provider text names tables, columns and constraints — log it, never show it.
     loggers.ingest.error("review insert failed", {
-      collegeId: college.id,
+      collegeId: realCollegeId,
       programId: input.programId,
       code: error.code,
     });
     return { ok: false, code: "unknown", error: "Your review could not be saved. Try again in a moment." };
   }
 
-  loggers.ingest.info("review submitted", { reviewId: data?.id, collegeId: college.id, moderation: "pending" });
+  loggers.ingest.info("review submitted", { reviewId: data?.id, collegeId: realCollegeId, moderation: "pending" });
   return { ok: true, reviewId: (data?.id ?? "") as string };
 }
 
@@ -291,13 +385,15 @@ export async function submitReview(input: SubmitReviewInput): Promise<SubmitRevi
 // ---------------------------------------------------------------------------
 
 /** Resolves the actor, or returns why moderation is unavailable. */
-async function requireModeratorActor(): Promise<
+async function requireModeratorActor(
+  role: "moderator" | "admin" = "moderator",
+): Promise<
   { ok: true; supabase: Awaited<ReturnType<typeof getSupabaseServerClient>>; user: SessionUser } | { ok: false; error: string }
 > {
   if (!realDataEnabled()) return { ok: false, error: "Moderation is unavailable in this build." };
   const user = await getSessionUser();
-  if (!user || !hasRole(user, "moderator")) {
-    loggers.moderation.warn("unauthorized moderation access attempt");
+  if (!user || !hasRole(user, role)) {
+    loggers.moderation.warn("unauthorized moderation access attempt", { required: role });
     return { ok: false, error: "Not allowed." };
   }
   return { ok: true, supabase: await getSupabaseServerClient(), user };
@@ -307,13 +403,19 @@ export async function getReviewQueue(): Promise<ReviewRow[]> {
   const actor = await requireModeratorActor();
   if (!actor.ok) return [];
   const { supabase } = actor;
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("reviews")
     .select("*")
     .in("moderation", ["pending", "needs_review"])
     .eq("is_demo", false)
     .order("created_at", { ascending: true });
-  return (data ?? []) as unknown as ReviewRow[];
+  if (error) {
+    // The admin page renders "queue is clear" for an empty list — an outage
+    // must be distinguishable from a quiet queue, at least in the logs.
+    loggers.db.error("review queue read failed", { code: error.code });
+    return [];
+  }
+  return data as unknown as ReviewRow[];
 }
 
 export type ModerationAction = "approve" | "reject" | "hide";
@@ -342,7 +444,10 @@ export async function setReviewModeration(
   if (!/^[0-9a-f-]{36}$/i.test(reviewId)) return { ok: false, error: "That review id isn't valid." };
   if (!(action in MOD_STATE)) return { ok: false, error: "Unknown moderation action." };
 
-  const actor = await requireModeratorActor();
+  // The verdict UPDATE runs under RLS ("admin manage reviews" = is_admin()),
+  // so the app-layer check must demand the same role — accepting a moderator
+  // here would turn the RLS denial into a confusing generic failure.
+  const actor = await requireModeratorActor("admin");
   if (!actor.ok) return { ok: false, error: actor.error };
   const { supabase, user } = actor;
   const next = MOD_STATE[action];
@@ -379,10 +484,11 @@ export async function setReviewModeration(
   loggers.moderation.info("moderation applied", { reviewId, action, actor: user.id });
 
   // The verdict changes what the public review page renders; revalidate both
-  // the queue and the affected college so a refresh is never stale.
+  // the queue and the affected college so a refresh is never stale. The row's
+  // college_id is a uuid — the seed lookups can't resolve it, so ask the DB.
   revalidatePath("/admin");
-  const college = getCollegeBySlug(row.college_id) ?? getCollege(row.college_id);
-  if (college) revalidatePath(`/college/${college.slug}/reviews`);
+  const slug = getCollege(row.college_id)?.slug ?? (await realCollegeSlugFor(row.college_id));
+  if (slug) revalidatePath(`/college/${slug}/reviews`);
   revalidatePath("/college/[slug]/reviews", "page");
 
   return { ok: true, moderation: next };

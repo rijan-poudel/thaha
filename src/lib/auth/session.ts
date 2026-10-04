@@ -17,6 +17,7 @@
 //     a user exists yet.
 // ---------------------------------------------------------------------------
 import "server-only";
+import { cache } from "react";
 import { getSupabaseUser } from "@/lib/supabase/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseConfig } from "@/lib/env";
@@ -66,11 +67,20 @@ async function resolveSessionUser(
 ): Promise<SessionUser | null> {
   const admin = getSupabaseAdminClient();
 
-  const { data: profile } = await admin
-    .from("profiles")
-    .select(PROFILE_SELECT)
-    .eq("id", id)
-    .maybeSingle();
+  // Profile and granted roles are independent reads — one round trip, not two
+  // chained ones. This resolver runs on every request (the nav calls it even
+  // on seed pages), so the saved latency compounds.
+  const [{ data: profile, error: profileErr }, { data: granted, error: grantedErr }] =
+    await Promise.all([
+      admin.from("profiles").select(PROFILE_SELECT).eq("id", id).maybeSingle(),
+      admin.from("profile_roles").select("role").eq("profile_id", id),
+    ]);
+
+  if (profileErr) {
+    // Failing closed is correct, but a DB outage and "no profile row" must not
+    // look identical in the logs.
+    loggers.db.error("profile read failed", { code: profileErr.code });
+  }
 
   if (!profile) {
     // Provisioning is handled by the DB trigger (migration 0002); reaching
@@ -81,10 +91,11 @@ async function resolveSessionUser(
     return null;
   }
 
-  const { data: granted } = await admin
-    .from("profile_roles")
-    .select("role")
-    .eq("profile_id", id);
+  if (grantedErr) {
+    // Roles resolve empty on failure — an admin silently losing the panel is
+    // exactly the kind of bug this log line exists to catch.
+    loggers.db.error("profile_roles read failed", { code: grantedErr.code });
+  }
 
   const loggedIn = profile as unknown as ProfileRow;
 
@@ -108,14 +119,21 @@ async function resolveSessionUser(
   };
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+/**
+ * THE single seam for authentication, memoized per request. The nav resolves
+ * the session on every page and individual pages/actions resolve it again —
+ * without `cache()` each call repeats the auth.getUser + profile + roles
+ * round trips. `cache()` scopes the memoization to one request, so a server
+ * action or a fresh navigation always re-resolves.
+ */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!getSupabaseConfig("publishable")) return null; // seed mode — no session system
 
   const identity = await getSupabaseUser();
   if (!identity) return null; // no (or invalid) session cookie
 
   return resolveSessionUser(identity.id, identity.email ?? "");
-}
+});
 
 /** Convenience: does the current request carry a session? (for UI states) */
 export async function hasSessionUser(): Promise<boolean> {

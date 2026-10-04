@@ -1,475 +1,870 @@
-@import "tailwindcss";
-
 /* ============================================================
-   thaha — Tomorro neo-botanical tokens
-   Forest canvas, bone-white benches, Electric Sprout accent.
-   Semantic aliases (paper/ink/signal) keep existing class names working.
+   Campus Nepal — design system.
+   Canonical spec: the Threads style guide (light, extracted
+   2026-10-03, pasted verbatim by the user) — quiet monochrome
+   paper feed. Paper canvas #fafafa, white cards, #d5d5d5
+   hairlines, weight-driven 12–15px system-ui type, 18px cards,
+   8px media/inputs, 1000px pills, NO elevation on cards or
+   navigation.
+
+   MONOCHROME PHASE (user, 2026-10-03): "just make it monochrome
+   for now" — the guide's chromatic roles (verified badges, links,
+   hover tints, primary outlined actions) render in ink. Primary
+   buttons are black outlined pills that fill black on hover/press;
+   the black Log in pill stays the only statically filled surface.
+   Likes are filled black hearts.
+
+   Layout keeps the multi-panel desktop shell (sidebar + a
+   horizontally scrolling row of white 600px panels), each panel
+   carrying its own 56px top bar per the guide.
+
+   Audit rules carried over: visible :focus-visible rings,
+   44px touch targets on mobile, safe-area dock insets,
+   prefers-reduced-motion respected.
    ============================================================ */
 
-@theme {
-  --font-display: var(--font-ozik);
-  --font-sans: var(--font-aeonik);
-  --font-serif: var(--font-instrument);
-  --font-jetbrains: var(--font-mono-family);
-
-  --color-forest-depths: #122314;
-  --color-moss-shadow: #273f2b;
-  --color-lichen-sage: #7e8371;
-  --color-pale-fern: #b7bda5;
-  --color-electric-sprout: #68ef3f;
-  --color-deep-verdant: #26a200;
-  --color-sprout-wash: #e7f9dd;
-  --color-mist-green: #d9deca;
-  --color-onyx-olive: #30322a;
-  --color-pure-white: #ffffff;
-  --color-bone-white: #f2f5eb;
-  --color-soft-mist: #dcdfe3;
-  --color-cool-stone: #d6d6d6;
-  --color-carbon: #222222;
-
-  --color-paper: #ffffff;
-  --color-paper-2: #f2f5eb;
-  --color-surface: #f2f5eb;
-  --color-ink: #30322a;
-  --color-ink-2: #273f2b;
-  --color-mut: #7e8371;
-  --color-line: #d9deca;
-  --color-line-2: #b7bda5;
-  --color-hair: #dcdfe3;
-
-  --color-signal: #68ef3f;
-  --color-signal-bright: #68ef3f;
-  --color-signal-deep: #26a200;
-  --color-signal-soft: #e7f9dd;
-
-  --color-good: #26a200;
-  --color-good-deep: #273f2b;
-  --color-good-bright: #68ef3f;
-  --color-bad: #a82d19;
-  --color-bad-bright: #c23922;
-  --color-mixed: #6f561f;
-  --color-neutral: #7e8371;
-
-  --color-night: #122314;
-  --color-night-2: #1a2e1c;
-  --color-night-3: #223826;
-  --color-cream: #f2f5eb;
-  --color-cream-2: #b7bda5;
-
-  --radius-xs: 8px;
-  --radius-sm: 16px;
-  --radius-md: 24px;
-  --radius-pill: 28px;
-  --radius-nav: 28px;
-  --radius-heroorb: 9999px;
-
-  --shadow-lift: 0 8px 32px rgba(0, 0, 0, 0.25);
-  --shadow-pop: 0 24px 60px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.2);
-
-  --tracking-microlabel: 0.08em;
-
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-smooth: cubic-bezier(0.2, 0.9, 0.3, 1);
-
-  --text-caption: 12px;
-  --text-body: 14px;
-  --text-body-md: 16px;
-  --text-subheading: 18px;
-  --text-heading-sm: 20px;
-  --text-heading: 24px;
-  --text-heading-lg: 32px;
-  --text-display: 40px;
-  --text-display-xl: 56px;
-  --text-display-2xl: 80px;
-}
-
-@theme {
-  --breakpoint-xs: 30rem;
-}
-
 :root {
-  --bg: var(--color-paper);
-  --fg: var(--color-ink);
-  --line: var(--color-line);
+  /* Colors — the guide's tokens */
+  --color-ink: #000000;
+  --color-paper: #fafafa;
+  --color-concrete: #d5d5d5;
+  --color-graphite: #969696;
+  --color-charcoal: #424242;
+  --color-hover-mist: #efefef;
+  --color-verified-indigo: #385898;
+  --color-signal-blue: #0095f6;
+
+  /* Typography */
+  --font-system-ui: 'system-ui', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --text-caption: 12px;
+  --text-body-sm: 13px;
+  --text-body: 15px;
+
+  /* Spacing */
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+
+  /* Layout */
+  --page-max-width: 600px;
+
+  /* Radii */
+  --radius-media: 8px;
+  --radius-cards: 18px;
+  --radius-full: 1000px;
+
+  /* Shadows — overlays only; cards and navigation stay flat */
+  --shadow-md-2: rgba(0, 0, 0, 0.04) 0px 0px 12px 0px;
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.12);
+
+  /* Semantic aliases */
+  --canvas: var(--color-paper);
+  --card: #ffffff;
+  --well: var(--color-hover-mist);
+  --line: var(--color-concrete);
+  --text: var(--color-ink);
+  --text-2: var(--color-charcoal);   /* secondary body text, post metadata */
+  --muted: var(--color-graphite);    /* helper text, timestamps, inactive icons */
+  /* Monochrome phase: the guide's chromatic roles (verified, links, hover,
+     primary outlined actions) all render in ink until color is wanted back. */
+  --blue: var(--color-ink);
+  --signal: var(--color-ink);
+  --like: var(--color-ink);          /* active like: filled black heart */
+
+  /* Motion — springy paper physics. The interface is ink on paper, so
+     movement is physical: things press, pop, and settle. --ease-spring
+     overshoots slightly (the pop), --ease-out settles long distances
+     quietly (the slide). framer-motion uses the same feel in JS. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  color-scheme: light;
 }
 
-html.dark {
-  --bg: var(--color-forest-depths);
-  --fg: var(--color-pure-white);
-  --line: rgba(183, 189, 165, 0.22);
-  --color-mut: #b7bda5;
-  --color-signal: #68ef3f;
-  --color-signal-soft: rgba(104, 239, 63, 0.16);
-  --color-good: #68ef3f;
-  --color-good-deep: #68ef3f;
-  --color-bad: #f08573;
-  --color-mixed: #d9b862;
-  --color-neutral: #b7bda5;
-  --color-line: rgba(183, 189, 165, 0.22);
-  --color-line-2: rgba(183, 189, 165, 0.34);
-  --color-hair: rgba(183, 189, 165, 0.12);
+/* ------------------------------------------------------------
+   Dark — the same monochrome system printed on black paper. Ink and
+   paper invert; every semantic token downstream re-derives, so the
+   only per-theme decisions left are the raw guide tokens, elevation
+   (dark needs deeper shadows to read), the scrim and the selection.
+   ------------------------------------------------------------ */
+[data-theme="dark"] {
+  --color-ink: #f2f2f2;
+  --color-paper: #0d0d0d;
+  --color-concrete: #2d2d2d;
+  --color-graphite: #8f8f8f;
+  --color-charcoal: #b9b9b9;
+  --color-hover-mist: #1f1f1f;
+  --card: #161616;
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-md-2: rgba(0, 0, 0, 0.45) 0 0 12px;
   color-scheme: dark;
 }
+[data-theme="dark"] ::selection { background: rgba(255, 255, 255, 0.14); }
+[data-theme="dark"] .overlay { background: rgba(0, 0, 0, 0.55); }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
-  -webkit-tap-highlight-color: transparent;
-}
-
+* { box-sizing: border-box; }
+html, body { height: 100%; }
 body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-aeonik), var(--font-sans), system-ui, sans-serif;
-  font-feature-settings: "ss01" on, "cv11" on;
-  text-rendering: optimizeLegibility;
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-system-ui);
+  font-size: var(--text-body);
   -webkit-font-smoothing: antialiased;
-  overflow-wrap: break-word;
+  /* The theme swap settles instead of snapping (reduced motion kills it). */
+  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
 }
+button, input, textarea, select { font: inherit; }
+button { border: 0; background: transparent; padding: 0; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: inherit; text-decoration: none; }
+img { color: transparent; }
+::selection { background: rgba(0, 0, 0, 0.1); }
+* { scrollbar-width: thin; scrollbar-color: var(--color-concrete) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--color-concrete); border-radius: 999px; }
+*::-webkit-scrollbar-track { background: transparent; }
 
-.grain::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.28;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.26'/%3E%3C/svg%3E");
-}
-html.dark .grain::after {
-  opacity: 0.18;
-  mix-blend-mode: soft-light;
-}
-
-::selection {
-  background: var(--color-electric-sprout);
-  color: var(--color-onyx-olive);
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-electric-sprout);
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: 4px;
 }
-html.dark :focus-visible {
-  outline-color: var(--color-electric-sprout);
-}
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[contenteditable]:focus-visible {
-  outline: 2px solid var(--color-electric-sprout);
-  outline-offset: 1px;
+:where(.iconButton, .sideItem, .composeRail, .mobileCompose, .loginButton, .pillButton, .joinButton, .goingButton, .ghostButton, .avatar, .postText, .stripPostPill, .brandGlyph):focus-visible {
+  border-radius: 999px;
 }
 
-.microlabel {
-  font-family: var(--font-aeonik), var(--font-sans), system-ui, sans-serif;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-mut);
-  font-weight: 500;
+h1, h2, h3, p { margin: 0; }
+
+/* ------------------------------------------------------------
+   Shell — sidebar + a horizontal row of white panels. Each
+   panel is one flat white card (18px radius, 1px #d5d5d5
+   border) carrying its own 56px top bar; the body scrolls
+   under it. The row scrolls sideways; the page never scrolls.
+   ------------------------------------------------------------ */
+.shell { position: relative; display: block; height: 100dvh; overflow: hidden; }
+
+/* The sidebar floats over the canvas on an OPAQUE background — panels
+   sliding beneath it must stay hidden. */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 40;
+  width: 76px;
+  padding: 8px 12px 14px;
+  display: flex; flex-direction: column;
+  background: var(--canvas);
+  border-right: 1px solid var(--line);
+  transition: width 0.3s var(--ease-out);
 }
-html.dark .microlabel {
-  color: var(--color-pale-fern);
+.sidebar:not(.rail) { width: 264px; }
+
+.sideTop { height: 56px; display: flex; align-items: center; gap: 16px; padding-left: 10px; flex: 0 0 auto; }
+.sideBrand { display: inline-flex; align-items: center; min-height: 44px; }
+.brandGlyph { font-size: 26px; font-weight: 600; line-height: 1; color: var(--text); display: inline-block; transition: transform 0.3s var(--ease-spring); }
+.sideBrand:hover .brandGlyph { transform: rotate(-6deg) scale(1.1); }
+.wordmark { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; color: var(--text); }
+.wordmark span { color: var(--blue); font-weight: 500; }
+
+.sideNav { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; flex: 1 1 auto; overflow-y: auto; scrollbar-width: none; }
+.sideNav::-webkit-scrollbar { display: none; }
+/* Rail tooltips spring out to the right of the glyphs — the nav's own
+   scroll containment would clip them, and the rail's five rows never
+   need to scroll. Expanded mode keeps containment (no tooltips there). */
+.sidebar.rail .sideNav { overflow: visible; }
+.sideItem {
+  position: relative;
+  display: flex; align-items: center; gap: 14px;
+  height: 44px; padding: 0 12px; border-radius: 10px;
+  color: var(--text); font-size: 15px;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.sideItem:hover { background: var(--well); }
+.sideItem:active { transform: scale(0.97); }
+.sideItem.active { background: var(--well); font-weight: 600; }
+.sideItem svg { flex: 0 0 auto; transition: transform 0.18s var(--ease-out); }
+/* The glyph leans forward a touch when the row wakes up. */
+.sideItem:hover svg { transform: translateX(1.5px); }
+.sidebar.rail .sideItem { width: 52px; height: 52px; justify-content: center; padding: 0; }
+.sidebar.rail .sideLabel { display: none; }
+
+.sideGroup { margin-top: 20px; display: flex; flex-direction: column; gap: 4px; }
+.sideGroupLabel { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 15px; padding: 4px 14px 6px; }
+.sideGroupEdit { color: var(--muted); font-size: 15px; }
+.sideGroupEdit:hover { color: var(--text); }
+.sidebar.rail .sideGroup { display: none; }
+
+.sideBottom { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 10px 0 4px; flex: 0 0 auto; }
+/* Expanded mode carries Profile as a nav row — no bottom cluster (the
+   real app's expanded sidebar ends with the last group). */
+.sidebar:not(.rail) .sideBottom { display: none; }
+
+/* Labels until panels need the room, then the icon rail (CSS fallback
+   mirrors the React state for narrow windows — the bracket where the
+   expanded sidebar would collide with a centered 600px panel). */
+@media (min-width: 761px) and (max-width: 1240px) {
+  .sidebar:not(.rail) { width: 76px; }
+  .sidebar:not(.rail) .sideItem { width: 52px; height: 52px; justify-content: center; padding: 0; }
+  .sidebar:not(.rail) .sideLabel { display: none; }
+  .sidebar:not(.rail) .sideGroup { display: none; }
+  .sidebar:not(.rail) .sideTop { justify-content: center; padding-left: 0; }
+  .sidebar:not(.rail) .sideTop .iconButton { display: none; }
+  .sidebar:not(.rail) .sideNav { overflow: visible; }
 }
 
-.display-1 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.014em;
-  line-height: 0.86;
-  font-size: clamp(3.5rem, 9vw, 5rem);
-}
-.display-2 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 0.9;
-  font-size: clamp(2.5rem, 6vw, 3.5rem);
-}
-.display-3 {
-  font-family: var(--font-aeonik), var(--font-sans), system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.021em;
-  line-height: 1.2;
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.note {
-  font-family: var(--font-serif), Georgia, serif;
-  font-style: italic;
-  letter-spacing: 0.028em;
-  color: var(--color-mut);
-}
-
-.leader {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-.leader > .leader-label {
-  white-space: nowrap;
-}
-.leader > .leader-dots {
-  flex: 1;
-  border-bottom: 1.5px dotted var(--line);
-  transform: translateY(-3px);
-  min-width: 1rem;
-}
-
-.asterisk {
-  color: var(--color-electric-sprout);
-  font-family: var(--font-serif), Georgia, serif;
-}
-
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-.datarow {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  border-bottom: 1px solid var(--line);
-  padding-block: 0.65rem;
-  justify-content: space-between;
-}
-
-.hair {
-  border-color: var(--line);
-}
-
-@keyframes ticker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.ticker-track {
-  animation: ticker 42s linear infinite;
-}
-html.dark .ticker-track {
-  animation-duration: 48s;
-}
-.ticker-track:hover {
-  animation-play-state: paused;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.8); }
-}
-.pulse-dot {
-  animation: pulse-dot 1.6s ease-in-out infinite;
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.rise {
-  animation: rise 0.6s var(--ease-out-expo) both;
-}
-
-@keyframes marqueeshadow {
-  0%, 100% { transform: rotate(-1.2deg); }
-  50% { transform: rotate(1.2deg); }
-}
-.wobble:hover .note-wobble {
-  animation: marqueeshadow 0.5s ease-in-out;
-}
-
-@keyframes page-enter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.page-enter {
-  animation: page-enter 0.35s var(--ease-out-expo) both;
-}
-
-@keyframes palette-scrim {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes palette-panel {
-  from { opacity: 0; transform: translateY(-12px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.palette-scrim {
-  animation: palette-scrim 0.15s ease-out both;
-}
-.palette-panel {
-  animation: palette-panel 0.18s var(--ease-out-expo) both;
-}
-@keyframes palette-scrim-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-@keyframes palette-panel-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(-8px) scale(0.99); }
-}
-.palette-scrim-out {
-  animation: palette-scrim-out 0.12s ease-in both;
-}
-.palette-panel-out {
-  animation: palette-panel-out 0.12s ease-in both;
-}
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-line-2);
-  border-radius: 8px;
-  border: 2px solid var(--bg);
-}
-html.dark ::-webkit-scrollbar-thumb {
-  background: #273f2b;
-}
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-line-2) transparent;
-}
-html.dark * {
-  scrollbar-color: #273f2b transparent;
-}
-
-.snapx {
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-}
-.snapx > * {
-  scroll-snap-align: start;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
+.panels {
+  width: 100%; height: 100%;
+  display: flex; gap: 20px;
+  overflow-x: auto; overflow-y: hidden;
+  /* Left padding clears the 76px rail plus a gutter: when the row
+     overflows (several panels open), the anchor panel's rest position
+     must never tuck under the opaque sidebar — that hid the feed's
+     left edge, chips included. Scrolling right still slides panels
+     under the rail, which masks them by design. */
+  padding: 8px 16px 16px 92px;
   scrollbar-width: none;
 }
+.panels::-webkit-scrollbar { display: none; }
 
-.skip-link {
-  position: absolute;
-  left: 0.5rem;
-  top: 0.5rem;
-  z-index: 100;
-  transform: translateY(-200%);
-  transition: transform 0.18s var(--ease-out-expo);
-}
-.skip-link:focus-visible {
-  transform: translateY(0);
+/* Center the feed group in the whole viewport when it fits; auto margins
+   resolve to 0 when the row overflows, so scrolling degrades gracefully. */
+.panelColumn:first-child { margin-left: auto; }
+
+.panelColumn {
+  flex: 0 0 var(--page-max-width); min-width: 0; height: 100%;
+  display: flex; flex-direction: column;
 }
 
-.stamp-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-aeonik), var(--font-sans), system-ui, sans-serif;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: -0.003em;
-  padding: 4px 12px;
-  border-radius: 40px;
-  background: var(--color-sprout-wash);
-  color: var(--color-moss-shadow);
-  border: none;
-  box-shadow: none;
-}
-.stamp-badge:hover {
-  transform: none;
-  box-shadow: none;
-}
+/* Secondary panels are utility surfaces — search, activity, profile —
+   not the feed. They get utility width (420px) and utility density;
+   only the anchor earns the full 600px column. */
+.panelColumn.extra { flex: 0 0 420px; }
 
-.tape-strip {
+/* The panel's title row floats on the canvas above the white card,
+   top-aligned with the sidebar's logo row. */
+.panelHeader {
+  flex: 0 0 auto; height: 56px;
+  display: flex; align-items: center; justify-content: flex-start;
   position: relative;
+  padding: 0 4px;
 }
-.tape-strip::before {
-  content: none;
+.panelTitle { font-size: var(--text-body); font-weight: 600; color: var(--text); }
+.panelHeader .menuWrap { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+
+.panelBody {
+  flex: 1; min-height: 0;
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-cards);
+  transition: background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
 }
 
-.highlighter {
-  background: var(--color-sprout-wash);
-  color: var(--color-moss-shadow);
-  padding: 0.05em 0.3em;
-  border-radius: 8px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
+/* Per-route content entrance — a remount (keyed by pathname) replays it.
+   CSS, not framer: pages must be visible even if JS frames stall. */
+.pageFade { animation: pageFadeIn 0.24s var(--ease-out) backwards; }
+@keyframes pageFadeIn { from { opacity: 0; transform: translateY(8px); } }
 
-.zine-card {
+.searchHeader { justify-content: flex-start; gap: 10px; }
+.searchHeader .searchPill { flex: 1; }
+
+/* The "add a panel" affordance rides at the END of the panel row — right
+   beside the last panel, not pinned to the window edge. Its menu opens
+   leftward. The trailing auto margin keeps the whole group centered
+   when everything fits. */
+.addPanelWrap {
   position: relative;
-  border-radius: 24px;
-  transition: transform 0.2s var(--ease-out-expo), border-color 0.2s ease;
+  flex: 0 0 48px; height: 100%;
+  margin-right: auto;
+  display: flex; align-items: center; justify-content: center;
 }
-.zine-card:hover {
-  transform: translateY(-2px);
-  box-shadow: none;
+.addPanelButton { color: var(--text); }
+.addPanelButton:hover { background: var(--well); }
+.addPanelMenu {
+  position: absolute; right: 54px; top: 50%; transform: translateY(-50%);
+  width: 232px; padding: 8px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-media);
+  box-shadow: var(--shadow-pop);
+  z-index: 60;
+}
+.addPanelTitle { color: var(--muted); font-size: var(--text-body-sm); padding: 8px 12px 6px; }
+.addPanelMenu button {
+  width: 100%; display: flex; align-items: center; gap: 12px;
+  padding: 11px 12px; border-radius: var(--radius-media);
+  font-size: var(--text-body-sm); font-weight: 600; color: var(--text); text-align: left;
+}
+.addPanelMenu button:hover { background: var(--well); }
+.menuCheck { margin-left: auto; color: var(--blue); }
+
+/* Floating compose button — the real app's rounded square. */
+.fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 45;
+  width: 56px; height: 56px; border-radius: 16px;
+  display: grid; place-items: center;
+  background: var(--card); border: 1px solid var(--line); color: var(--text);
+  transition: background 0.15s;
+}
+.fab:hover { background: var(--well); }
+
+.iconButton { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 999px; color: var(--text); transition: background 0.15s, transform 0.15s; }
+.iconButton:hover { background: var(--well); }
+.iconButton:active { transform: scale(0.94); }
+.avatar { width: 40px; height: 40px; border-radius: 999px; object-fit: cover; flex: 0 0 auto; background: var(--well); }
+.avatarSmall { width: 28px; height: 28px; }
+/* Generated blooms are SVGs — block display kills the inline baseline gap. */
+svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block; }
+
+/* Padding utilities shared by panel content. */
+.padAll { padding: 16px 20px; }
+.padTop { padding: 16px 20px 0; }
+.padBottom { padding: 0 20px 18px; }
+.padTitle { padding: 16px 20px 4px; display: block; }
+.pageIntro { color: var(--text-2); font-size: var(--text-body-sm); line-height: 1.4; padding: 12px 16px 0; margin: 0 0 12px; }
+
+/* ------------------------------------------------------------
+   Home feed — composer strip, centered tabs, filter row.
+   ------------------------------------------------------------ */
+.composerStrip {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  text-align: left; padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.15s;
+}
+.composerStrip:hover { background: var(--well); }
+.composerPlaceholder { flex: 1; min-width: 0; color: var(--muted); font-size: var(--text-body); }
+.stripPostPill {
+  position: relative; overflow: hidden; isolation: isolate;
+  border: 1px solid var(--signal); color: var(--signal);
+  font-weight: 600; font-size: var(--text-body-sm);
+  padding: 8px 16px; border-radius: 999px; flex: 0 0 auto;
+  transition: color 0.18s var(--ease-out);
+}
+.stripPostPill::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1;
+  background: var(--signal); border-radius: inherit;
+  transform: scaleY(0); transform-origin: bottom;
+  transition: transform 0.22s var(--ease-out);
+}
+.composerStrip:hover .stripPostPill { color: var(--color-paper); }
+.composerStrip:hover .stripPostPill::before { transform: scaleY(1); }
+
+.feedTabs { display: flex; border-bottom: 1px solid var(--line); }
+.feedTabs > button {
+  flex: 1; text-align: center; position: relative;
+  padding: 14px 0 12px;
+  color: var(--text-2); font-size: var(--text-body); font-weight: 400;
+  transition: color 0.15s;
+}
+.feedTabs > button:hover { color: var(--text); }
+.feedTabs > button.selected { color: var(--text); font-weight: 600; }
+/* The 56px ink bar slides between tabs on a spring (motion.tsx layoutId). */
+.tabUnderline {
+  position: absolute; left: 50%; translate: -50% 0;
+  width: 56px; bottom: -1px; height: 2px;
+  background: var(--text); border-radius: 2px;
 }
 
-.sprout-orb {
-  position: absolute;
-  border-radius: 9999px;
+/* One row, never wrapping: the chips scroll sideways under a hidden
+   scrollbar (the real app's filter-strip behavior) while the college
+   select stays pinned at the right end. The negative-margin padding keeps
+   focus rings from clipping inside the scroll container. */
+.feedMetaRow { display: flex; align-items: center; gap: 12px; padding: 10px 16px 4px; flex-wrap: nowrap; }
+.filterChips {
+  display: flex; gap: 8px; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: none;
+  min-width: 0; flex: 1 1 auto;
+  padding: 4px 2px; margin: -4px -2px;
+}
+.filterChips::-webkit-scrollbar { display: none; }
+.chipToggle {
+  border: 1px solid var(--line); color: var(--text-2); background: var(--card);
+  border-radius: 999px; padding: 5px 12px; font-size: var(--text-body-sm);
+  white-space: nowrap; flex: 0 0 auto;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.chipToggle:hover { background: var(--well); color: var(--text); }
+.chipToggle.on { border-color: var(--blue); color: var(--blue); font-weight: 600; }
+.filterWrap {
+  margin-left: auto; display: flex; align-items: center; position: relative;
+  border: 1px solid var(--line); border-radius: 999px; padding: 0 28px 0 12px;
+}
+.filterWrap select {
+  appearance: none; border: 0; outline: none; background: transparent;
+  padding: 7px 0; color: var(--text-2); max-width: 160px;
+  text-overflow: ellipsis;
+}
+.filterWrap select:hover { color: var(--text); }
+.filterWrap svg { position: absolute; right: 9px; pointer-events: none; color: var(--muted); }
+
+.chipRow { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); border: 1px solid var(--blue); background: var(--card); padding: 4px 10px; border-radius: 999px; font-size: var(--text-caption); }
+.chip button { display: grid; place-items: center; color: var(--blue); }
+
+/* Cold-start strip — the guide's quiet card fill, kept compact. */
+.welcomeStrip {
+  position: relative; background: var(--well); border-radius: var(--radius-cards);
+  padding: 11px 44px 11px 16px; margin: 12px 16px 4px;
+  display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+}
+.welcomeCopy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.welcomeCopy strong { font-size: var(--text-body); }
+.welcomeCopy span { color: var(--text-2); font-size: var(--text-body-sm); line-height: 1.4; }
+.welcomeCopy .npLine { color: var(--muted); }
+.welcomeActions { display: flex; gap: 8px; flex-wrap: wrap; }
+.welcomeActions .joinButton { background: var(--card); }
+.welcomeDismiss { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; color: var(--muted); }
+
+/* ------------------------------------------------------------
+   Posts — flat on the white panel, 1px dividers, 32px avatars,
+   weight-driven 12–15px type.
+   ------------------------------------------------------------ */
+.postsList { border-top: 1px solid var(--line); }
+/* Posts rise in via CSS (see post.tsx) — no JS frames gate visibility. */
+.post { padding: 12px 16px; border-bottom: 1px solid var(--line); animation: postIn 0.32s var(--ease-out) backwards; }
+@keyframes postIn { from { opacity: 0; transform: translateY(10px); } }
+.postGrid { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; }
+.postMain { min-width: 0; }
+.postHeader { display: flex; align-items: center; justify-content: space-between; min-height: 20px; }
+.identity { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.displayName { font-size: var(--text-body-sm); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.handle, .timestamp { color: var(--muted); font-size: var(--text-body-sm); white-space: nowrap; }
+.dot { color: var(--muted); }
+.verified { width: 12px; height: 12px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--blue); color: var(--color-paper); flex: 0 0 auto; }
+.collegeLine { padding: 2px 0 0; color: var(--text-2); font-size: var(--text-body-sm); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; text-align: left; }
+.collegeLine > a { display: inline-flex; align-items: center; gap: 5px; }
+.collegeLine > a:hover { color: var(--blue); }
+.flair { color: var(--text-2); border: 1px solid var(--line); padding: 1px 8px; border-radius: 999px; margin-left: 3px; background: transparent; font-size: var(--text-caption); font-weight: 600; }
+/* Growing-underline links: a 1px ink rule draws itself left-to-right on
+   hover — quieter than an underline appearing all at once. */
+.postText, .briefingThread, .textLink, .eventLink {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px; background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.28s var(--ease-out);
+}
+.postText { background-position: 0 calc(100% - 5px); }
+.postText:hover, .briefingThread:hover, .textLink:hover, .eventLink:hover { background-size: 100% 1px; }
+
+.postText { text-align: left; display: block; width: 100%; padding: 8px 0 6px; font-size: var(--text-body); line-height: 1.4; color: var(--text); }
+.unverified { color: var(--text-2); font-size: var(--text-caption); border: 1px dashed var(--line); border-radius: 999px; padding: 2px 8px; }
+
+.actions { display: flex; align-items: center; gap: 18px; padding-top: 6px; }
+.action { color: var(--text); display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-body-sm); min-height: 40px; transition: color 0.15s, transform 0.1s; }
+.action:hover { color: var(--blue); }
+.action:active { transform: scale(0.94); }
+.action.liked, .action.liked:hover { color: var(--like); }
+.action.reposted, .action.reposted:hover { color: var(--text); }
+/* Counts roll through <CountUp class="count">; the icon wrappers are
+   plain spans and stay in currentColor. */
+.action .count { color: var(--text-2); }
+.action:hover .count { color: var(--blue); }
+.action.liked .count, .action.liked:hover .count { color: var(--like); }
+
+/* Like physics — the heart sits in a small stage so the pop, the
+   expanding ring and the six spark dots can burst around it. */
+.likeWrap { position: relative; display: inline-grid; place-items: center; }
+.likeRing { position: absolute; inset: -7px; border: 1.5px solid currentColor; border-radius: 999px; pointer-events: none; }
+.likeSpark { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 999px; background: currentColor; pointer-events: none; }
+.emptyState { padding: 58px 24px; display: grid; place-items: center; text-align: center; gap: 6px; color: var(--text-2); }
+.emptyState strong { color: var(--text); }
+.emptyState svg { color: var(--muted); }
+
+/* Per-post overflow menu. */
+.menuWrap, .moreWrap { position: relative; }
+.moreMenu {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 60;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-media);
+  box-shadow: var(--shadow-pop);
+  padding: 6px; min-width: 200px;
+}
+.moreMenu button {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 11px 12px; border-radius: var(--radius-media); font-size: 14px; font-weight: 500;
+}
+.moreMenu button:hover { background: var(--well); }
+.menuDone { color: var(--muted); }
+.menuDone:hover { background: transparent; }
+
+/* Affirmative actions — Signal Blue outlined pills. The ink fills them
+   directionally: a sheet sweeps up from the bottom edge on hover/focus,
+   the label flips to paper, and a press squeezes the pill. The joined/on
+   rest states keep their quiet wash instead of the fill. */
+.joinButton, .goingButton, .pillButton, .ghostButton {
+  position: relative; overflow: hidden; isolation: isolate;
+  border: 1px solid var(--signal); border-radius: 999px;
+  font-size: var(--text-body-sm); font-weight: 600; color: var(--signal);
+  background: var(--card); white-space: nowrap;
+  transition: color 0.18s var(--ease-out), transform 0.15s var(--ease-spring);
+}
+.joinButton { padding: 7px 14px; }
+.goingButton { padding: 5px 12px; }
+.pillButton { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; }
+.ghostButton { padding: 8px 16px; display: inline-flex; align-items: center; gap: 7px; }
+.joinButton::before, .goingButton::before, .pillButton::before, .ghostButton::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1;
+  background: var(--signal); border-radius: inherit;
+  transform: scaleY(0); transform-origin: bottom;
+  transition: transform 0.22s var(--ease-out);
+}
+.joinButton:hover, .joinButton:focus-visible, .goingButton:hover, .goingButton:focus-visible,
+.pillButton:hover, .pillButton:focus-visible, .ghostButton:hover, .ghostButton:focus-visible {
+  color: var(--color-paper);
+}
+.joinButton:hover::before, .joinButton:focus-visible::before,
+.goingButton:hover::before, .goingButton:focus-visible::before,
+.pillButton:hover::before, .pillButton:focus-visible::before,
+.ghostButton:hover::before, .ghostButton:focus-visible::before {
+  transform: scaleY(1);
+}
+.joinButton:active, .goingButton:active, .pillButton:active, .ghostButton:active { transform: scale(0.95); }
+.joinButton.joined, .goingButton.on { border-color: var(--line); color: var(--text-2); }
+.joinButton.joined::before, .goingButton.on::before { display: none; }
+.joinButton.joined:hover, .goingButton.on:hover { background: var(--well); color: var(--text-2); border-color: var(--line); }
+
+/* Explore / directories — compact rows; these surfaces are for scanning. */
+.exploreSection { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.exploreSection:last-child { border-bottom: 0; }
+.exploreTitle { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 6px; }
+.searchPill {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--well); border-radius: 999px;
+  height: 40px; padding: 0 14px; color: var(--muted);
+  transition: background 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.searchPill:focus-within { background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.searchPill input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--text); font-size: var(--text-body); }
+.searchPill input::placeholder { color: var(--muted); }
+.searchPill button { display: grid; place-items: center; color: var(--muted); min-width: 24px; min-height: 24px; border-radius: 999px; }
+.searchPill button:hover { color: var(--text); }
+.collegeSuggestion { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.collegeLogo { width: 38px; height: 38px; border-radius: var(--radius-media); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: 0 0 auto; transition: transform 0.28s var(--ease-spring); }
+.collegeSuggestion:hover .collegeLogo { transform: scale(1.07) rotate(-2deg); }
+.collegeCopy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.collegeCopy strong { font-weight: 600; font-size: var(--text-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.collegeCopy span { color: var(--muted); font-size: var(--text-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.collegeCopy:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.trendItem { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 6px; border-radius: var(--radius-media); transition: background 0.15s, transform 0.2s var(--ease-out); }
+.trendItem:hover { background: var(--well); transform: translateX(2px); }
+.trendNumber { font-size: 14px; font-weight: 700; color: var(--muted); width: 16px; text-align: center; flex: 0 0 auto; transition: color 0.15s; }
+.trendItem:hover .trendNumber { color: var(--text); }
+.trendTag { font-weight: 600; }
+.trendMeta { color: var(--muted); font-size: var(--text-body-sm); margin-top: 1px; }
+
+/* College pages. */
+.collegeHero { display: flex; gap: 14px; align-items: flex-start; padding: 8px 0 18px; }
+.collegeLogoLarge { width: 56px; height: 56px; border-radius: var(--radius-media); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 17px; flex: 0 0 auto; }
+.collegeHeroMain { min-width: 0; flex: 1; }
+.collegeHeroNameRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.collegeHeroName { font-size: 20px; line-height: 1.4; font-weight: 700; letter-spacing: -0.01em; }
+.collegeHeroMeta { color: var(--muted); font-size: 13px; margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.collegeHeroAbout { margin-top: 8px; font-size: 15px; line-height: 1.4; color: var(--text-2); max-width: 560px; }
+.collegeHeroFacts { margin-top: 10px; font-size: 13px; color: var(--text-2); }
+
+/* The campus briefing — questions, verdicts, doors into threads. */
+.briefing { padding: 4px 20px 0; border-bottom: 1px solid var(--line); }
+.briefingTitle { font-size: 20px; line-height: 1.4; font-weight: 700; letter-spacing: -0.01em; }
+.briefingSub { margin: 4px 0 6px; color: var(--text-2); font-size: 13px; line-height: 1.4; max-width: 54ch; }
+.briefingRow { padding: 14px 0 12px; }
+.briefingRow + .briefingRow { border-top: 1px solid var(--line); }
+.briefingQuestion { font-size: 15px; font-weight: 600; }
+.briefingQuote { margin: 6px 0 8px; font-size: 15px; line-height: 1.45; }
+.briefingQuote::before { content: "“"; color: var(--muted); }
+.briefingQuote::after { content: "”"; color: var(--muted); }
+.briefingMeta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
+.briefingThread { font-weight: 600; color: var(--text); }
+.briefingFoot { display: flex; align-items: center; gap: 10px; padding: 12px 0 16px; border-top: 1px solid var(--line); }
+.briefingHint { color: var(--muted); font-size: 13px; }
+.postsList.flush { border-top: 0; }
+
+/* Profile. */
+.profileHead { display: flex; gap: 12px; padding: 4px 0 12px; align-items: flex-start; }
+.profileAvatar { width: 52px; height: 52px; border-radius: 999px; object-fit: cover; background: var(--well); flex: 0 0 auto; }
+.profileBio { margin-top: 5px; font-size: var(--text-body-sm); line-height: 1.4; color: var(--text-2); max-width: 520px; }
+.settingsRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.settingsRow:last-child { border-bottom: 0; }
+.settingsRow > span { color: var(--text-2); font-size: var(--text-body-sm); }
+.sideFooter { color: var(--muted); font-size: var(--text-caption); line-height: 1.4; }
+.monogramAvatar { width: 40px; height: 40px; border-radius: 999px; background: var(--well); color: var(--text-2); display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: 0 0 auto; }
+.ghostAvatar { width: 40px; height: 40px; border-radius: 999px; border: 1px dashed var(--line); color: var(--muted); display: grid; place-items: center; flex: 0 0 auto; }
+
+/* Events — a schedule is scanned, not savored: tight rows, small date
+   column, the Going action compact. */
+.monthHead { color: var(--muted); font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 0 2px; }
+.eventRow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 24px; transition: background 0.15s; }
+.eventRow:last-child { border-bottom: 0; }
+.eventRow:hover { background: var(--well); }
+/* Arriving from a post's "Upcoming:" link — wash the row you landed on. */
+.eventRow:target { background: var(--well); }
+.eventDate { border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding-right: 8px; }
+.eventDate span { font-size: 9px; letter-spacing: 0.08em; color: var(--muted); }
+.eventDate strong { font-size: 17px; line-height: 1.2; transition: transform 0.25s var(--ease-spring); display: inline-block; }
+.eventRow:hover .eventDate strong { transform: scale(1.1); }
+.eventRowTitle { font-weight: 600; }
+.eventRowMeta { color: var(--muted); font-size: var(--text-body-sm); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+.eventRowDesc { color: var(--text-2); font-size: var(--text-body-sm); margin-top: 2px; line-height: 1.4; }
+.eventLink { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); font-size: var(--text-body-sm); padding: 2px 0 4px; }
+
+.emptyPanel { padding: 30px 18px; display: grid; place-items: center; text-align: center; gap: 6px; color: var(--text-2); border: 1px dashed var(--line); border-radius: var(--radius-media); }
+.emptyPanel strong { color: var(--text); }
+
+/* ------------------------------------------------------------
+   Compose + thread modals — overlay surfaces may carry the
+   soft shadow; cards inside stay flat.
+   ------------------------------------------------------------ */
+.overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 20px; }
+.composer, .threadModal { width: min(100%, 620px); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-cards); box-shadow: var(--shadow-pop); }
+.composerHeader, .modalTop { height: 56px; padding: 0 12px 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.composerHeader strong, .modalTop span { font-weight: 600; }
+.composerHeader button, .modalTop button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 999px; color: var(--muted); }
+.composerHeader button:hover, .modalTop button:hover { background: var(--well); color: var(--text); }
+.composerBody { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 20px; }
+.composerFields { min-width: 0; }
+.composerIdentity { font-size: 14px; font-weight: 600; margin: 2px 0 12px; }
+.composerIdentity span { color: var(--muted); font-weight: 400; }
+.composerFields textarea { width: 100%; border: 0; outline: 0; resize: vertical; background: transparent; font-size: var(--text-body); line-height: 1.4; min-height: 150px; color: var(--text); background-image: linear-gradient(var(--text), var(--text)); background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 calc(100% - 2px); transition: background-size 0.3s var(--ease-out); }
+.composerFields textarea:focus { background-size: 100% 1px; }
+.composerFields textarea::placeholder { color: var(--muted); }
+/* Footer owns the config too: selects, anon toggle, then counter and
+   Post pushed to the far edge. Wraps gracefully on narrow modals. */
+.composerFooter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--line); }
+.composerFooter .charCounter { margin-left: auto; }
+.charCounter { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.charCounter.limit { color: var(--text); font-weight: 700; animation: nudge 0.25s ease-in-out; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }
+.postButton {
+  position: relative; overflow: hidden; isolation: isolate;
+  border: 1px solid var(--signal); border-radius: 999px; background: var(--card);
+  color: var(--signal); padding: 8px 16px; font-weight: 600; font-size: var(--text-body-sm);
+  transition: color 0.18s var(--ease-out), opacity 0.15s, transform 0.15s var(--ease-spring);
+}
+.postButton::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1;
+  background: var(--signal); border-radius: inherit;
+  transform: scaleY(0); transform-origin: bottom;
+  transition: transform 0.22s var(--ease-out);
+}
+.postButton:hover:not(:disabled) { color: var(--color-paper); }
+.postButton:hover:not(:disabled)::before { transform: scaleY(1); }
+.postButton:active:not(:disabled) { transform: scale(0.95); }
+/* Waking up as the draft becomes postable — one little pop. */
+@keyframes popIn { 0% { transform: scale(0.9); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
+.postButton:not(:disabled) { animation: popIn 0.32s var(--ease-spring); }
+.postButton:disabled { opacity: 0.4; }
+.composerMetaRow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.miniSelect { appearance: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 22px 6px 12px; font-size: var(--text-body-sm); color: var(--text-2); outline: none; max-width: 150px; }
+.miniSelect:hover { border-color: var(--color-charcoal); }
+.anonToggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-caption); color: var(--text-2); cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; transition: color 0.15s, border-color 0.15s; }
+.anonToggle:hover { color: var(--text); }
+.anonToggle.on { color: var(--blue); border-color: var(--blue); }
+.anonNote { margin: 0 0 10px; color: var(--muted); font-size: var(--text-caption); line-height: 1.4; }
+
+.threadModal { max-height: 82vh; overflow: auto; }
+.threadOriginal { position: relative; padding: 20px; border-bottom: 1px solid var(--line); }
+/* The Threads signature: a hairline drops from the author's avatar and
+   lands on the reply composer, where the conversation continues. */
+.threadOriginal::after {
+  content: ""; position: absolute;
+  left: 39px; top: 68px; bottom: -22px;
+  width: 2px; border-radius: 2px;
+  background: var(--line);
+}
+.threadGrid { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
+.threadAuthor { display: flex; align-items: center; }
+.threadAuthor div { display: flex; flex-direction: column; gap: 2px; }
+.threadAuthor span { color: var(--muted); font-size: var(--text-caption); }
+.threadCollege { color: var(--muted); font-size: var(--text-body-sm); margin: 10px 0 7px; }
+.threadOriginal p { font-size: 17px; line-height: 1.5; margin: 0 0 10px; }
+.replyComposer { display: grid; grid-template-columns: 40px minmax(0, 1fr) 34px; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); align-items: center; }
+.replyComposer input { border: 0; outline: none; background: transparent; color: var(--text); }
+.replyComposer input::placeholder { color: var(--muted); }
+.replyComposer button { color: var(--blue); display: grid; place-items: center; min-width: 34px; min-height: 34px; border-radius: 999px; }
+.replyComposer button:hover { background: var(--well); }
+.sampleReplies { padding: 0 20px 18px; }
+.sampleReplies > div { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.miniAvatar { width: 28px; height: 28px; border-radius: 999px; background: var(--well); color: var(--text-2); display: grid; place-items: center; font-size: 12px; object-fit: cover; }
+.miniAvatar.light { background: var(--card); border: 1px solid var(--line); color: var(--text-2); }
+.sampleReplies p { margin: 3px 0 0; font-size: var(--text-body); line-height: 1.4; }
+/* A thread with no replies yet — a quiet invitation, not a dead end. */
+.threadEmpty { padding: 30px 20px 26px; display: grid; place-items: center; text-align: center; gap: 4px; }
+.threadEmpty strong { color: var(--text); }
+.threadEmpty span { color: var(--text-2); font-size: var(--text-body-sm); }
+
+.threadPage { max-width: var(--page-max-width); margin: 0 auto; }
+.threadBack { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: var(--text-body-sm); padding: 2px 2px 14px 4px; }
+.threadBack:hover { color: var(--text); }
+
+/* ------------------------------------------------------------
+   Micro-interactions — tooltips, toasts, menu origins.
+   ------------------------------------------------------------ */
+
+/* Ink tooltips for icon-only controls (rail sidebar, FAB, add-panel).
+   They scale out of the anchor on a spring; [data-tip] holds the text,
+   .tipLeft opens leftward for controls on the screen's right edge. */
+[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; left: calc(100% + 12px); top: 50%;
+  transform: translateY(-50%) scale(0.86); transform-origin: left center;
+  background: var(--color-ink); color: var(--color-paper);
+  font-size: var(--text-caption); font-weight: 600; letter-spacing: 0.01em;
+  padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+  opacity: 0; pointer-events: none; z-index: 90;
+  box-shadow: var(--shadow-pop);
+  transition: opacity 0.12s ease, transform 0.18s var(--ease-spring);
+}
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translateY(-50%) scale(1); }
+[data-tip].tipLeft::after { left: auto; right: calc(100% + 12px); transform-origin: right center; }
+
+/* Toast stack — one ink pill of feedback at a time, springing up from
+   the bottom edge. The container never catches the pointer. */
+.toastStack {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  z-index: 130; display: flex; flex-direction: column-reverse; align-items: center; gap: 8px;
   pointer-events: none;
-  background: radial-gradient(circle at 35% 30%, #273f2b 0%, #000000 72%);
-  opacity: 0.45;
-  filter: blur(8px);
 }
-.sprout-orb::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0.35;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+.toast {
+  background: var(--color-ink); color: var(--color-paper);
+  font-size: var(--text-body-sm); font-weight: 600;
+  padding: 10px 16px; border-radius: 999px;
+  box-shadow: var(--shadow-pop);
+  display: flex; align-items: center; gap: 8px;
+  max-width: min(90vw, 480px);
 }
 
-.mock-card {
-  border-radius: 24px;
-  background: var(--color-pure-white);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.2);
+/* Menus grow out of their trigger corner; framer-motion does the frames. */
+.moreMenu { transform-origin: top right; }
+.addPanelMenu { transform-origin: right center; }
+
+/* Empty states breathe — the lone icon floats a few pixels. */
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.emptyState svg { animation: floaty 3.2s ease-in-out infinite; }
+
+/* Mobile dock: the active tab gets a 4px ink dot under its icon. */
+.mobileNav .iconButton { position: relative; }
+.mobileNav .iconButton.active::after {
+  content: ""; position: absolute; bottom: 1px; left: 50%;
+  width: 4px; height: 4px; margin-left: -2px;
+  border-radius: 999px; background: var(--text);
 }
 
-@keyframes pop-fade {
-  from { opacity: 0; transform: scale(0.97); }
-  to { opacity: 1; transform: scale(1); }
+/* ------------------------------------------------------------
+   Auth — floating white card on the paper canvas. The brand and
+   the card settle in once per visit, brand first.
+   ------------------------------------------------------------ */
+@keyframes settleIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
-.animate-pop {
-  animation: pop-fade 0.2s var(--ease-out-expo);
+.authWrap { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.authCard { width: min(100%, 440px); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-cards); box-shadow: var(--shadow-md-2); padding: 30px 28px 26px; animation: settleIn 0.45s var(--ease-out) 0.08s both; }
+.authBrand { display: flex; justify-content: center; margin-bottom: 20px; animation: settleIn 0.4s var(--ease-out) both; }
+.authTitle { font-size: 20px; line-height: 1.4; font-weight: 700; letter-spacing: -0.01em; text-align: center; margin: 0 0 6px; }
+.authSub { color: var(--text-2); text-align: center; font-size: 14px; line-height: 1.4; margin: 0 0 18px; }
+.fieldLabel { display: block; color: var(--muted); font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin: 14px 0 6px; }
+.inputField { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: var(--radius-media); padding: 0 13px; outline: none; background: var(--card); color: var(--text); transition: border-color 0.15s, box-shadow 0.25s var(--ease-out); }
+.inputField::placeholder { color: var(--muted); }
+.inputField:focus { border-color: var(--color-charcoal); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06); }
+textarea.inputField { height: auto; min-height: 96px; padding: 11px 13px; resize: vertical; }
+.formNotice { border-radius: var(--radius-media); padding: 10px 12px; font-size: var(--text-body-sm); line-height: 1.4; margin-bottom: 4px; }
+.formNotice.error { color: var(--text); font-weight: 600; background: var(--well); border: 1px solid var(--line); }
+.formNotice.notice { color: var(--text-2); background: var(--well); border: 1px solid var(--line); }
+.primaryButton { width: 100%; height: 44px; margin-top: 18px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font-weight: 600; font-size: var(--text-body-sm); transition: opacity 0.15s, transform 0.15s var(--ease-spring); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.primaryButton:hover { opacity: 0.85; }
+.primaryButton:active:not(:disabled) { transform: scale(0.98); }
+.primaryButton:disabled { opacity: 0.35; }
+/* The one spinning element in the system — waiting on a form action. */
+.buttonSpinner {
+  width: 14px; height: 14px; flex: 0 0 auto;
+  border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 999px;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.authAlt { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--text-2); font-size: var(--text-body-sm); text-align: center; }
+.textLink { color: var(--blue); }
+
+/* The one filled button in the system — the black Log in pill. */
+.loginButton { background: var(--color-ink); color: var(--color-paper); border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: var(--text-body-sm); text-decoration: none; display: inline-block; transition: opacity 0.15s, transform 0.15s var(--ease-spring); }
+.loginButton:hover { opacity: 0.85; }
+.loginButton:active { transform: scale(0.96); }
+.brandMark { letter-spacing: -0.02em; font-weight: 700; font-size: 15px; white-space: nowrap; color: var(--text); }
+.brandMark span { color: var(--blue); font-weight: 500; }
+
+.skipLink { position: fixed; top: -52px; left: 16px; z-index: 200; background: var(--color-ink); color: var(--color-paper); padding: 8px 14px; border-radius: 999px; font-size: 13px; text-decoration: none; transition: top 0.2s; }
+.skipLink:focus { top: 12px; }
+
+.mobileHeader, .mobileNav { display: none; }
+
+/* Screen-reader-only live region for non-visual feedback. */
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ------------------------------------------------------------
+   Mobile — one full-bleed white panel, top bar up top, dock at
+   the bottom; all separation by 1px #d5d5d5 borders.
+   ------------------------------------------------------------ */
+@media (max-width: 760px) {
+  .shell { display: flex; flex-direction: column; }
+  .sidebar, .addPanelWrap, .fab { display: none; }
+  .mobileHeader {
+    display: flex; flex: 0 0 auto; height: 56px;
+    align-items: center; justify-content: space-between;
+    padding: 0 16px; background: var(--card);
+    border-bottom: 1px solid var(--line);
+  }
+  .mobileHeader .iconButton { width: 40px; height: 40px; }
+  .panels { flex: 1 1 auto; min-height: 0; overflow-x: hidden; padding: 0; gap: 0; }
+  .panelColumn { flex: 1 1 100%; border: 0; border-radius: 0; }
+  .panelColumn.extra { display: none; }
+  .panelHeader { display: none; }
+  .panelBody { border: 0; border-radius: 0; }
+  .mobileNav {
+    display: grid; flex: 0 0 auto;
+    grid-template-columns: repeat(5, 1fr); align-items: center;
+    height: calc(60px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--card); border-top: 1px solid var(--line);
+    z-index: 40;
+  }
+  .mobileNav .iconButton { width: 44px; height: 44px; justify-self: center; color: var(--text); }
+  .mobileNav .iconButton.active { background: transparent; }
+  .mobileCompose { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; display: grid; place-items: center; justify-self: center; color: var(--text); }
+  .mobileCompose:hover { background: var(--well); }
+  .pageIntro { padding: 14px 16px 0; }
+  .padAll, .padBottom { padding-left: 16px; padding-right: 16px; }
+  .padTop, .padTitle { padding-left: 16px; padding-right: 16px; }
+  .welcomeStrip { margin: 12px 16px 4px; }
+  .actions { gap: 16px; }
+  /* 44px touch targets on mobile (audit P2). */
+  .action { min-height: 44px; }
+  .action .count { display: none; }
+  .pillButton, .joinButton, .goingButton { padding-block: 10px; }
+  .moreButton { width: 44px; height: 44px; }
+  .composer, .threadModal { border-radius: var(--radius-cards); width: 100%; }
+  .overlay { padding: 10px; }
+  .threadModal { max-height: 88vh; }
+  .eventRow { grid-template-columns: 48px minmax(0, 1fr); }
+  .eventRow .goingButton { grid-column: 2; justify-self: start; }
+  .collegeHero, .profileHead { gap: 12px; }
+  .briefing { padding: 4px 16px 0; }
+  .feedMetaRow .filterWrap { margin-left: 0; }
+  .feedMetaRow .filterWrap select { max-width: 132px; font-size: var(--text-body-sm); }
+  .handle { display: none; }
+}
+
+@media (max-width: 380px) {
+  .feedTabs { gap: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .ticker-track,
-  .pulse-dot,
-  .rise,
-  .page-enter,
-  .palette-scrim,
-  .palette-panel,
-  .palette-scrim-out,
-  .palette-panel-out,
-  .wobble:hover .note-wobble {
-    animation: none !important;
-  }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
+  /* Kill every CSS animation and transition; framer-motion honors the
+     same media query through <MotionConfig reducedMotion="user">. */
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-  [data-motion="fade"],
-  [data-motion="rise"] {
-    animation: none !important;
-    transform: none !important;
-    opacity: 1 !important;
-  }
+  .post { animation: none !important; }
+  .sidebar { transition: none; }
+  .emptyState svg { animation: none !important; }
+  [data-tip]::after { transition: none; }
 }

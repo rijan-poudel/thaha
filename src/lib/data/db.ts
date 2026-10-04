@@ -100,6 +100,7 @@ export interface PulseEntry {
 
 export function collegePulse(collegeId: string): PulseEntry[] {
   const m = metricsFor(collegeId);
+  if (!m) return []; // no archetype on file — an empty pulse, not an invented one
   const out: PulseEntry[] = [];
   for (const [key, ids] of Object.entries(PULSE_SETS)) {
     const dims = ids
@@ -180,9 +181,13 @@ export function evidenceSummary(collegeId: string): EvidenceSummary {
     return {
       headline: base.headline ?? "Not enough evidence yet.",
       claims: base.claims ?? [],
+      // Real counts only — an earlier draft inflated these with hardcoded
+      // "sampleBoost" constants, which turned "based on 284 reviews" into
+      // fiction the page could not back. If the demo needs bigger numbers,
+      // it needs more seed rows, not invented ones.
       basedOn: {
-        reviews: reviews.length + (base.sampleBoost ?? 0),
-        discussions: discussions.length + (base.discussionBoost ?? 0),
+        reviews: reviews.length,
+        discussions: discussions.length,
         sources: sources.length,
       },
       generated: "2026-09-14",
@@ -197,7 +202,7 @@ export function evidenceSummary(collegeId: string): EvidenceSummary {
   };
 }
 
-const summaries: Record<string, Partial<EvidenceSummary> & { sampleBoost?: number; discussionBoost?: number }> = {
+const summaries: Record<string, Partial<EvidenceSummary>> = {
   aarambh: {
     headline:
       "Students consistently praise the labs and computing culture; administration and parking draw the recurring complaints.",
@@ -234,8 +239,6 @@ const summaries: Record<string, Partial<EvidenceSummary> & { sampleBoost?: numbe
         refIds: ["src-aar-fee"],
       },
     ],
-    sampleBoost: 210,
-    discussionBoost: 6,
   },
   chautari: {
     headline:
@@ -265,8 +268,6 @@ const summaries: Record<string, Partial<EvidenceSummary> & { sampleBoost?: numbe
         sample: 26,
       },
     ],
-    sampleBoost: 280,
-    discussionBoost: 14,
   },
   siddhartha: {
     headline:
@@ -289,8 +290,6 @@ const summaries: Record<string, Partial<EvidenceSummary> & { sampleBoost?: numbe
         sample: 15,
       },
     ],
-    sampleBoost: 90,
-    discussionBoost: 3,
   },
   suryadarshan: {
     headline:
@@ -321,8 +320,6 @@ const summaries: Record<string, Partial<EvidenceSummary> & { sampleBoost?: numbe
         sample: 19,
       },
     ],
-    sampleBoost: 150,
-    discussionBoost: 5,
   },
   pashupati: {
     headline:
@@ -353,8 +350,6 @@ const summaries: Record<string, Partial<EvidenceSummary> & { sampleBoost?: numbe
         sample: 26,
       },
     ],
-    sampleBoost: 220,
-    discussionBoost: 8,
   },
   makalu: {
     headline:
@@ -377,8 +372,6 @@ const summaries: Record<string, Partial<EvidenceSummary> & { sampleBoost?: numbe
         sample: 17,
       },
     ],
-    sampleBoost: 80,
-    discussionBoost: 4,
   },
   triveni: {
     headline:
@@ -401,8 +394,6 @@ const summaries: Record<string, Partial<EvidenceSummary> & { sampleBoost?: numbe
         sample: 13,
       },
     ],
-    sampleBoost: 60,
-    discussionBoost: 2,
   },
   kandara: {
     headline:
@@ -432,8 +423,6 @@ const summaries: Record<string, Partial<EvidenceSummary> & { sampleBoost?: numbe
         sample: 19,
       },
     ],
-    sampleBoost: 130,
-    discussionBoost: 5,
   },
 };
 

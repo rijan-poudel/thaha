@@ -12,7 +12,7 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/env";
 import { siteUrl } from "@/lib/site";
 import { loggers } from "@/lib/observability/logger";
-import { getRequestFingerprint, rateLimit } from "@/lib/rate-limit";
+import { getRequestFingerprint, rateLimit, rateLimitPeek } from "@/lib/rate-limit";
 
 export interface AuthActionResult {
   error: string | null;
@@ -53,21 +53,29 @@ export async function signInAction(
   }
 
   // Two buckets: per-address (stops a distributed guess against one account)
-  // and per-connection (stops one host spraying many addresses). Supabase has
-  // its own limits; this is the layer that keeps them from being the first line.
+  // and per-connection (stops one host spraying many addresses). The address
+  // bucket counts only FAILED attempts — peeked before the attempt, consumed
+  // after a failure — so a successful sign-in never burns its own quota. (A
+  // hard per-account gate is still DoS-able by someone feeding wrong
+  // passwords; the connection bucket and Supabase's own limiter remain the
+  // primary controls. See rate-limit.ts for the shared-store upgrade path.)
   const ip = await getRequestFingerprint();
-  for (const [bucket, scope] of [
-    [`auth:signin:acct:${parsed.data.email}`, "address"],
-    [`auth:signin:ip:${ip}`, "connection"],
-  ] as const) {
-    const limit = rateLimit(bucket, scope === "address" ? 8 : 30, 15 * 60 * 1000);
-    if (!limit.ok) {
-      loggers.auth.warn("sign-in rate limited", { scope, retryAfter: limit.retryAfterSeconds });
-      return {
-        error: `Too many sign-in attempts. Try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minute(s).`,
-        notice: null,
-      };
-    }
+  const acctKey = `auth:signin:acct:${parsed.data.email}`;
+  const acctStatus = await rateLimitPeek(acctKey, 8, 15 * 60 * 1000);
+  if (!acctStatus.ok) {
+    loggers.auth.warn("sign-in rate limited", { scope: "address-failures", retryAfter: acctStatus.retryAfterSeconds });
+    return {
+      error: `Too many failed sign-in attempts for this address. Try again in ${Math.ceil(acctStatus.retryAfterSeconds / 60)} minute(s).`,
+      notice: null,
+    };
+  }
+  const ipLimit = await rateLimit(`auth:signin:ip:${ip}`, 30, 15 * 60 * 1000);
+  if (!ipLimit.ok) {
+    loggers.auth.warn("sign-in rate limited", { scope: "connection", retryAfter: ipLimit.retryAfterSeconds });
+    return {
+      error: `Too many sign-in attempts. Try again in ${Math.ceil(ipLimit.retryAfterSeconds / 60)} minute(s).`,
+      notice: null,
+    };
   }
 
   const supabase = await getSupabaseServerClient();
@@ -76,6 +84,7 @@ export async function signInAction(
     password: parsed.data.password,
   });
   if (error) {
+    await rateLimit(acctKey, 8, 15 * 60 * 1000); // record the failure against the address bucket
     return { error: brandAuthError(error.message), notice: null };
   }
   redirect("/profile");
@@ -100,7 +109,7 @@ export async function signUpAction(
     `auth:signup:acct:${parsed.data.email}`,
     `auth:signup:ip:${signupIp}`,
   ]) {
-    const limit = rateLimit(bucket, 5, 60 * 60 * 1000);
+    const limit = await rateLimit(bucket, 5, 60 * 60 * 1000);
     if (!limit.ok) {
       loggers.auth.warn("sign-up rate limited", { retryAfter: limit.retryAfterSeconds });
       return {
@@ -147,19 +156,34 @@ export async function forgotPasswordAction(
   const parsed = EMAIL.safeParse(email);
   if (!parsed.success) return { error: "Enter a valid email address.", notice: null };
 
-  // Strictly a send-rate cap, not an account oracle: the reply below is
-  // identical whether or not the address exists.
-  const resetLimit = rateLimit(`auth:reset:${parsed.data}`, 3, 60 * 60 * 1000);
+  // Two send-caps, neither an account oracle: per-connection stops one host
+  // spraying many addresses, per-address protects a single inbox from flooding.
+  // The reply below is identical in every branch.
+  const resetIp = await getRequestFingerprint();
+  const resetIpLimit = await rateLimit(`auth:reset:ip:${resetIp}`, 10, 60 * 60 * 1000);
+  if (!resetIpLimit.ok) {
+    loggers.auth.warn("password reset rate limited", { scope: "connection" });
+    return { error: null, notice: "If that address has an account, a reset link is on its way." };
+  }
+
+  const resetLimit = await rateLimit(`auth:reset:${parsed.data}`, 3, 60 * 60 * 1000);
   if (!resetLimit.ok) {
     loggers.auth.warn("password reset rate limited");
     return { error: null, notice: "If that address has an account, a reset link is on its way." };
   }
 
   if (configured()) {
-    const supabase = await getSupabaseServerClient();
-    await supabase.auth.resetPasswordForEmail(parsed.data, {
-      redirectTo: `${authOrigin()}/reset-password`,
-    });
+    // A Supabase outage here used to surface as a thrown error and a generic
+    // error screen. The page's reply is identical in every branch anyway, so
+    // the failure is logged and the same neutral notice returned.
+    try {
+      const supabase = await getSupabaseServerClient();
+      await supabase.auth.resetPasswordForEmail(parsed.data, {
+        redirectTo: `${authOrigin()}/reset-password`,
+      });
+    } catch (err) {
+      loggers.auth.error("password reset dispatch failed", { err: String(err).slice(0, 120) });
+    }
   }
   // Same reply whether or not the account exists — do not leak membership.
   return {
@@ -182,7 +206,7 @@ export async function resetPasswordAction(
   }
 
   const resetIp = await getRequestFingerprint();
-  const setLimit = rateLimit(`auth:pwset:${resetIp}`, 10, 60 * 60 * 1000);
+  const setLimit = await rateLimit(`auth:pwset:${resetIp}`, 10, 60 * 60 * 1000);
   if (!setLimit.ok) {
     loggers.auth.warn("password set rate limited");
     return { error: "Too many password changes from this connection. Try again later.", notice: null };

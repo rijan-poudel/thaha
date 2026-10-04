@@ -37,7 +37,7 @@ export interface DataRepository {
 
   // metrics + aggregation (these run INSIDE the repository so the job that
   // recomputes metrics can move to the DB without touching UI code)
-  metricsFor(collegeId: string): CollegeMetrics;
+  metricsFor(collegeId: string): CollegeMetrics | null;
   allMetrics(): Record<string, CollegeMetrics>;
   dimensionOf(id: string): Dimension | undefined;
   collegePulse(collegeId: string): PulseEntry[];

@@ -1,0 +1,553 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, Search, X } from "lucide-react";
+import { CountUp, SPRING } from "./motion";
+import { PersonAvatar } from "./avatar";
+import { useSocial } from "./store";
+import { PostItem } from "./post";
+import {
+  COLLEGES,
+  FEED_POSTS,
+  STUDENTS,
+  TRENDS,
+  collegeBySlug,
+  formatCount,
+  formatExact,
+  type CampusEvent,
+  type College,
+  type FeedPost,
+  type Student,
+  type Trend,
+} from "@/lib/social/data";
+import type { BriefingItem } from "@/lib/social/data";
+
+/** Join / Joined — the one affiliation action, everywhere. The label
+ * cascades vertically on toggle and a check springs in with "Joined". */
+export function JoinToggle({ slug }: { slug: string }) {
+  const { following, toggleFollow } = useSocial();
+  const isJoined = following.has(slug);
+  return (
+    <button
+      className={isJoined ? "joinButton joined" : "joinButton"}
+      onClick={() => toggleFollow(slug)}
+      aria-pressed={isJoined}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={isJoined ? "joined" : "join"}
+          initial={{ y: 10, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -10, opacity: 0 }}
+          transition={{ duration: 0.13, ease: "easeOut" }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+        >
+          {isJoined ? (
+            <>
+              Joined <Check size={13} strokeWidth={3} />
+            </>
+          ) : (
+            "Join"
+          )}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  );
+}
+
+/** One college row — logo, name, meta, join. Used by every directory surface. */
+export function CollegeSuggestionRow({ college }: { college: College }) {
+  return (
+    <div className="collegeSuggestion">
+      <Link
+        href={`/college/${college.slug}`}
+        className="collegeLogo"
+        style={{ background: college.accent }}
+      >
+        {college.monogram}
+      </Link>
+      <Link href={`/college/${college.slug}`} className="collegeCopy">
+        <strong>
+          {college.name}
+          {college.verified && (
+            <span
+              className="verified"
+              title="Verified"
+              style={{ marginLeft: 6, display: "inline-grid" }}
+            >
+              <Check size={9} strokeWidth={3} />
+            </span>
+          )}
+        </strong>
+        <span>
+          {college.city} · {college.university}
+        </span>
+        <span>
+          {formatCount(college.members)} students · {formatCount(college.active)} active
+        </span>
+      </Link>
+      <JoinToggle slug={college.slug} />
+    </div>
+  );
+}
+
+/** Trending hashtags — tapping one slices the home feed to that tag. */
+export function TrendList({ trends }: { trends: Trend[] }) {
+  const { setActiveTag } = useSocial();
+  const router = useRouter();
+  return (
+    <>
+      {trends.map((trend) => (
+        <button
+          key={trend.tag}
+          className="trendItem"
+          onClick={() => {
+            setActiveTag(trend.tag);
+            router.push("/");
+          }}
+        >
+          <div className="trendNumber">#</div>
+          <div>
+            <div className="trendTag">{trend.tag}</div>
+            <div className="trendMeta">
+              {formatCount(trend.posts)} posts · {trend.context}
+            </div>
+          </div>
+        </button>
+      ))}
+    </>
+  );
+}
+
+interface SiteSearchResults {
+  q: string;
+  trendHits: Trend[];
+  collegeHits: College[];
+  peopleHits: Student[];
+  postHits: FeedPost[];
+}
+
+/** The one search used by the search panel and the explore page. */
+export function useSiteSearch(query: string): SiteSearchResults {
+  const q = query.trim().toLowerCase();
+  return useMemo(() => {
+    const match = (text: string) => !q || text.toLowerCase().includes(q);
+    return {
+      q,
+      trendHits: TRENDS.filter((trend) => match(`${trend.tag} ${trend.context}`)),
+      collegeHits: COLLEGES.filter((college) =>
+        match(
+          `${college.name} ${college.city} ${college.category} ${college.university}`,
+        ),
+      ),
+      peopleHits: STUDENTS.filter(
+        (student) =>
+          !student.official &&
+          match(`${student.name} ${student.username} ${student.program} ${student.bio}`),
+      ),
+      postHits: FEED_POSTS.filter((post) =>
+        match(
+          `${post.text} ${post.name} ${post.collegeName} ${post.tags?.join(" ") ?? ""}`,
+        ),
+      ),
+    };
+  }, [q]);
+}
+
+/**
+ * Full results for a query — the live counts line, then trends, colleges,
+ * people and matching reviews. Shared by the search panel and explore page.
+ */
+export function SearchResultsList({
+  query,
+  results,
+}: {
+  query: string;
+  results: SiteSearchResults;
+}) {
+  const { q, trendHits, collegeHits, peopleHits, postHits } = results;
+
+  if (
+    q &&
+    collegeHits.length === 0 &&
+    peopleHits.length === 0 &&
+    postHits.length === 0 &&
+    trendHits.length === 0
+  ) {
+    return (
+      <div className="emptyState">
+        <Search size={24} />
+        <strong>Nothing matches “{query.trim()}”</strong>
+        <span>Try a college name, a topic like fees or labs, or a friend&apos;s handle.</span>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="padAll">
+        {q && (
+          <p className="pageSub counts" aria-live="polite">
+            <CountUp value={postHits.length} /> {postHits.length === 1 ? "review" : "reviews"} ·{" "}
+            <CountUp value={collegeHits.length} /> {collegeHits.length === 1 ? "college" : "colleges"} ·{" "}
+            <CountUp value={peopleHits.length} /> {peopleHits.length === 1 ? "person" : "people"}
+          </p>
+        )}
+
+        {trendHits.length > 0 && (
+          <div className="exploreSection">
+            <div className="exploreTitle">Trending topics</div>
+            <TrendList trends={trendHits} />
+          </div>
+        )}
+
+        {collegeHits.length > 0 && (
+          <div className="exploreSection">
+            <div className="exploreTitle">Colleges</div>
+            {collegeHits.map((college) => (
+              <CollegeSuggestionRow key={college.slug} college={college} />
+            ))}
+          </div>
+        )}
+
+        {peopleHits.length > 0 && (
+          <div className="exploreSection">
+            <div className="exploreTitle">People</div>
+            {peopleHits.map((student) => (
+              <div className="collegeSuggestion" key={student.username}>
+                <PersonAvatar
+                  seed={student.username}
+                  src={student.avatar}
+                  size={40}
+                  className="avatar"
+                />
+                <Link href={`/u/${student.username}`} className="collegeCopy">
+                  <strong>{student.name}</strong>
+                  <span>
+                    @{student.username} · {student.program}
+                  </span>
+                  <span>{collegeBySlug(student.college)?.name}</span>
+                </Link>
+                <Link href={`/u/${student.username}`} className="joinButton">
+                  View
+                </Link>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {q && postHits.length > 0 && (
+        <div className="postsList">
+          {postHits.map((post) => (
+            <PostItem key={post.id} post={post} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The explore page — the search pill on top, browse sections beneath. */
+export function ExploreScreen() {
+  const [query, setQuery] = useState("");
+  const results = useSiteSearch(query);
+
+  return (
+    <section className="feedSurface">
+      <div className="padAll">
+        <div className="searchPill">
+          <Search size={16} aria-hidden="true" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search colleges, people, reviews"
+            aria-label="Search colleges, people, reviews"
+            autoFocus
+          />
+          <AnimatePresence initial={false}>
+            {query && (
+              <motion.button
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+                transition={SPRING}
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+              >
+                <X size={15} />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {results.q ? (
+        <SearchResultsList query={query} results={results} />
+      ) : (
+        <div className="padAll">
+          <div className="exploreSection">
+            <div className="exploreTitle">Trending topics</div>
+            <TrendList trends={results.trendHits} />
+          </div>
+          <div className="exploreSection">
+            <div className="exploreTitle">Colleges</div>
+            {COLLEGES.slice(0, 6).map((college) => (
+              <CollegeSuggestionRow key={college.slug} college={college} />
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** All colleges — the /colleges directory. */
+export function CollegesDirectory({ colleges }: { colleges: College[] }) {
+  return (
+    <section className="feedSurface">
+      <div className="padAll" style={{ paddingTop: 6 }}>
+        {colleges.map((college) => (
+          <CollegeSuggestionRow key={college.slug} college={college} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** College hero — monogram, name, meta, about, one quiet fact line. */
+export function CollegeHero({
+  college,
+  postCount,
+}: {
+  college: College;
+  postCount: number;
+}) {
+  return (
+    <div className="collegeHero">
+      <div className="collegeLogoLarge" style={{ background: college.accent }}>
+        {college.monogram}
+      </div>
+      <div className="collegeHeroMain">
+        <div className="collegeHeroNameRow">
+          <div className="collegeHeroName">{college.name}</div>
+          <JoinToggle slug={college.slug} />
+        </div>
+        <div className="collegeHeroMeta">
+          <span>{college.city}</span>
+          <span className="dot">·</span>
+          <span>{college.category}</span>
+          <span className="dot">·</span>
+          <span>{college.university}</span>
+        </div>
+        <p className="collegeHeroAbout">{college.about}</p>
+        <p className="collegeHeroFacts">
+          <CountUp value={college.members} format={formatCount} /> students ·{" "}
+          <CountUp value={college.active} format={formatCount} /> active now ·{" "}
+          {postCount} {postCount === 1 ? "review" : "reviews"} &amp; posts
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The campus briefing — the algorithmic answer layer. Each row is the
+ * question a junior brings, the strongest verdict the campus's own posts
+ * offer, and the door into that conversation. Rendered only when the
+ * college has enough signal for a real answer.
+ */
+export function CollegeBriefing({
+  items,
+  total,
+  collegeSlug,
+}: {
+  items: BriefingItem[];
+  total: number;
+  collegeSlug: string;
+}) {
+  const { openCompose } = useSocial();
+  const router = useRouter();
+
+  if (items.length === 0) return null;
+
+  return (
+    <div className="briefing">
+      <h2 className="briefingTitle">Straight answers.</h2>
+      <p className="briefingSub">
+        Pulled from {total} posts on this campus — ranked by what juniors keep
+        asking and which replies carried the most weight.
+      </p>
+      <div className="briefingRows">
+        {items.map((item) => (
+          <article className="briefingRow" key={item.id}>
+            <h3 className="briefingQuestion">{item.question}</h3>
+            <p className="briefingQuote">{item.verdict}</p>
+              <div className="briefingMeta">
+                <button
+                  className="briefingThread"
+                  onClick={() => router.push(`/post/${item.postId}`)}
+                  aria-label={`Read the full thread by ${item.authorName}`}
+                >
+                  — {item.authorName}
+                </button>
+                <span className="briefingFacts">
+                  {item.engagement} · drawn from {item.total}{" "}
+                  {item.total === 1 ? "post" : "posts"}
+                </span>
+              </div>
+          </article>
+        ))}
+      </div>
+      <div className="briefingFoot">
+        <button className="joinButton" onClick={() => openCompose(collegeSlug)}>
+          Add your take
+        </button>
+        <span className="briefingHint">Your post joins the same conversation.</span>
+      </div>
+    </div>
+  );
+}
+
+/** Events — month groups, a college filter, and anchorable rows. */
+export function EventsFeed({ events }: { events: CampusEvent[] }) {
+  const { interested, toggleInterested } = useSocial();
+  const [collegeFilter, setCollegeFilter] = useState("All");
+
+  const collegeOptions = useMemo(
+    () => [...new Set(events.map((event) => event.college))],
+    [events],
+  );
+  const visible = events.filter(
+    (event) => collegeFilter === "All" || event.college === collegeFilter,
+  );
+  const groups = useMemo(() => {
+    const monthNames: Record<string, string> = {
+      Oct: "October",
+      Nov: "November",
+      Dec: "December",
+    };
+    const map = new Map<string, CampusEvent[]>();
+    for (const event of visible) {
+      const key = monthNames[event.month] ?? event.month;
+      map.set(key, [...(map.get(key) ?? []), event]);
+    }
+    return [...map.entries()];
+  }, [visible]);
+
+  return (
+    <section className="feedSurface">
+      <div className="padAll" style={{ paddingTop: 6 }}>
+        <div className="filterChips" role="group" aria-label="Filter events by college">
+          <button
+            className={collegeFilter === "All" ? "chipToggle on" : "chipToggle"}
+            aria-pressed={collegeFilter === "All"}
+            onClick={() => setCollegeFilter("All")}
+          >
+            All colleges
+          </button>
+          {collegeOptions.map((slug) => (
+            <button
+              key={slug}
+              className={collegeFilter === slug ? "chipToggle on" : "chipToggle"}
+              aria-pressed={collegeFilter === slug}
+              onClick={() => setCollegeFilter(slug)}
+            >
+              {collegeBySlug(slug)?.name ?? slug}
+            </button>
+          ))}
+        </div>
+
+        {groups.map(([month, monthEvents]) => (
+          <div key={month}>
+            <div className="monthHead">{month}</div>
+            {monthEvents.map((event) => {
+              const going = interested.has(event.id);
+              // When a college filter is active the chip already says which
+              // campus you're looking at — repeating it in every row is
+              // noise that wraps the meta line.
+              const showCollege = collegeFilter === "All";
+              return (
+                <div className="eventRow" key={event.id} id={event.id}>
+                  <div className="eventDate">
+                    <span>{event.month.toUpperCase()}</span>
+                    <strong>{event.day}</strong>
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="eventRowTitle">{event.title}</div>
+                    <div className="eventRowMeta">
+                      {showCollege && (
+                        <>
+                          <span>{collegeBySlug(event.college)?.name ?? event.college}</span>
+                          <span className="dot">·</span>
+                        </>
+                      )}
+                      <span>
+                        {event.weekday} {event.time}
+                      </span>
+                      <span className="dot">·</span>
+                      <span>{event.location}</span>
+                    </div>
+                    {event.description && (
+                      <div className="eventRowDesc">{event.description}</div>
+                    )}
+                  </div>
+                  <button
+                    className={going ? "goingButton on" : "goingButton"}
+                    onClick={() => toggleInterested(event.id)}
+                    aria-pressed={going}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={going ? "on" : "off"}
+                        initial={{ y: 8, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: -8, opacity: 0 }}
+                        transition={{ duration: 0.12, ease: "easeOut" }}
+                        style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                      >
+                        {going ? (
+                          <>
+                            Going <Check size={13} strokeWidth={3} />
+                          </>
+                        ) : (
+                          <>Going · {formatExact(event.going)}</>
+                        )}
+                      </motion.span>
+                    </AnimatePresence>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+        {visible.length === 0 && (
+          <div className="emptyPanel" style={{ marginTop: 12 }}>
+            <strong>No events for this college yet</strong>
+            <span>When something is scheduled, it lands here first.</span>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Saved reviews — reviews are reference material; this is the shortlist. */
+export function SavedReviews() {
+  const { savedPosts } = useSocial();
+  const saved = FEED_POSTS.filter((post) => savedPosts.has(post.id));
+  if (saved.length === 0) return null;
+  return (
+    <>
+      <div className="exploreTitle padTitle">Saved reviews</div>
+      <div className="postsList">
+        {saved.map((post) => (
+          <PostItem key={post.id} post={post} />
+        ))}
+      </div>
+    </>
+  );
+}

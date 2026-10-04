@@ -12,23 +12,34 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/env";
 
-export async function updateSession(request: NextRequest): Promise<NextResponse> {
+export async function updateSession(
+  request: NextRequest,
+  requestHeaders?: Headers,
+): Promise<NextResponse> {
   const config = getSupabaseConfig("publishable");
+  const nextInit = requestHeaders ? { request: { headers: requestHeaders } } : { request };
   if (!config) {
     // seed mode (no Supabase configured) — nothing to refresh.
-    return NextResponse.next({ request });
+    return NextResponse.next(nextInit);
   }
 
-  let response = NextResponse.next({ request });
+  let response = NextResponse.next(nextInit);
 
   const supabase = createServerClient(config.url, config.publishableKey, {
+    cookieOptions: {
+      // Match src/lib/supabase/server.ts: tokens ride on this cookie, so it is
+      // Secure in production; httpOnly stays off because the browser SDK reads
+      // it back through document.cookie.
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
     cookies: {
       getAll() {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = NextResponse.next(nextInit);
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
