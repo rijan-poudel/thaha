@@ -399,6 +399,40 @@ export function CollegePosts({
 }
 
 /**
+ * A student's post list, store-aware: posts composed as this persona in
+ * this browser sit above their seed posts. Anonymous posts carry no
+ * username, so they never appear here — by design.
+ */
+export function StudentPosts({
+  username,
+  seedPosts,
+}: {
+  username: string;
+  seedPosts: FeedPost[];
+}) {
+  const { userPosts } = useSocial();
+  const posts = [
+    ...userPosts.filter((post) => post.author === username).map(resolvePost),
+    ...seedPosts,
+  ];
+  if (posts.length === 0) {
+    return (
+      <div className="emptyState">
+        <strong>No posts yet</strong>
+        <span>When they share a review or advice, it lands here.</span>
+      </div>
+    );
+  }
+  return (
+    <div className="postsList">
+      {posts.map((post) => (
+        <PostItem key={post.id} post={post} />
+      ))}
+    </div>
+  );
+}
+
+/**
  * The campus briefing — the algorithmic answer layer. Each row is the
  * question a junior brings, the strongest verdict the campus's own posts
  * offer, and the door into that conversation. Rendered only when the

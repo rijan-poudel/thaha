@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
-import { PostItem } from "@/components/social/post";
 import { PersonAvatar } from "@/components/social/avatar";
+import { StudentPosts } from "@/components/social/screens";
 import {
   collegeBySlug,
   postsByAuthor,
@@ -29,7 +29,7 @@ export default async function ProfilePage({
   if (!student) notFound();
 
   const college = collegeBySlug(student.college);
-  const posts = postsByAuthor(username);
+  const seedPosts = postsByAuthor(username);
 
   return (
     <section className="feedSurface">
@@ -61,16 +61,7 @@ export default async function ProfilePage({
           </div>
         </div>
       </div>
-      <div className="postsList">
-        {posts.length === 0 ? (
-          <div className="emptyState">
-            <strong>No posts yet</strong>
-            <span>When they share a review or advice, it lands here.</span>
-          </div>
-        ) : (
-          posts.map((post) => <PostItem key={post.id} post={post} />)
-        )}
-      </div>
+      <StudentPosts username={username} seedPosts={seedPosts} />
       <div className="padBottom">
         <span className="sideFooter">
           {college ? `${college.name} · ${college.city}` : "Campus Nepal"}
