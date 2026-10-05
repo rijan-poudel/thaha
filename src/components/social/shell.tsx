@@ -205,6 +205,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const title = titleForPathname(pathname);
   const me = studentByUsername(ME)!;
   const [addOpen, setAddOpen] = useState(false);
+  // Layout transitions (sidebar width, panels padding) arm only after the
+  // stored prefs have already snapped in: a short timer past mount. Without
+  // this, every page load plays the sidebar gliding 264 -> 76 (rail pref)
+  // and the feed's padding gliding 92 -> 280 (expanded pref, panel open).
+  // No motion for load; motion for interaction. A timer rather than rAF —
+  // throttled tabs may never deliver a frame, but timers eventually fire.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 60);
+    return () => clearTimeout(t);
+  }, []);
 
   // Threads rule: labels until panels need the room, then the icon rail.
   const sidebarMode = sidebarPref ?? (panels.length > 0 ? "rail" : "expanded");
@@ -277,7 +288,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div
       className={`shell${rail ? " rail" : ""}${
         panels.length > 0 ? " hasPanels" : ""
-      }`}
+      }${ready ? " ready" : ""}`}
     >
       <header className="mobileHeader">
         <Link href="/" className="brandMark" aria-label="Campus Nepal home">
