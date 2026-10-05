@@ -274,7 +274,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [pathname, router, scrollToPanel]);
 
   return (
-    <div className={`shell${rail ? " rail" : ""}`}>
+    <div
+      className={`shell${rail ? " rail" : ""}${
+        panels.length > 0 ? " hasPanels" : ""
+      }`}
+    >
       <header className="mobileHeader">
         <Link href="/" className="brandMark" aria-label="Campus Nepal home">
           Campus <span>Nepal</span>

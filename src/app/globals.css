@@ -65,6 +65,10 @@
   --card: #ffffff;
   --well: var(--color-hover-mist);
   --line: var(--color-concrete);
+  /* The quiet rule: separation that doesn't shout. Full-strength --line is
+     reserved for structural boundaries (tabs, composer, modal chrome);
+     lists separate with this faded, inset rule instead. */
+  --hairline: color-mix(in srgb, var(--line) 52%, transparent);
   --text: var(--color-ink);
   --text-2: var(--color-charcoal);   /* secondary body text, post metadata */
   --muted: var(--color-graphite);    /* helper text, timestamps, inactive icons */
@@ -160,6 +164,31 @@ h1, h2, h3, p { margin: 0; }
 .sidebar:not(.rail) { width: 264px; }
 
 .sideTop { height: 56px; display: flex; align-items: center; gap: 16px; padding-left: 10px; flex: 0 0 auto; }
+
+/* The theme switch is a preference, not chrome: it stays out of the
+   resting sidebar and appears when the cluster is attended (pointer or
+   keyboard). Touch has no hover, so it stays visible there. */
+.sideTop [aria-label^="Switch to"],
+.sideBottom [aria-label^="Switch to"] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s var(--ease-out), visibility 0.18s;
+}
+.sideTop:hover [aria-label^="Switch to"],
+.sideTop:focus-within [aria-label^="Switch to"],
+.sideBottom:hover [aria-label^="Switch to"],
+.sideBottom:focus-within [aria-label^="Switch to"],
+[aria-label^="Switch to"]:focus-visible {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: none) {
+  .sideTop [aria-label^="Switch to"],
+  .sideBottom [aria-label^="Switch to"] {
+    opacity: 1;
+    visibility: visible;
+  }
+}
 .sideBrand { display: inline-flex; align-items: center; min-height: 44px; }
 .brandGlyph { font-size: 26px; font-weight: 600; line-height: 1; color: var(--text); display: inline-block; transition: transform 0.3s var(--ease-spring); }
 .sideBrand:hover .brandGlyph { transform: rotate(-6deg) scale(1.1); }
@@ -223,6 +252,17 @@ h1, h2, h3, p { margin: 0; }
      under the rail, which masks them by design. */
   padding: 8px 16px 16px 92px;
   scrollbar-width: none;
+}
+/* Expanded sidebar (264px) needs the same guarantee when the user has
+   pinned it AND panels are open: without a matching offset, an open
+   panel's rest position slides under the opaque sidebar at any width
+   where the centered group reaches back past 264px. Anchor-only keeps
+   the approved whole-viewport centering. Desktop widths only — below
+   761px the sidebar is gone and the padding would just squeeze the feed. */
+@media (min-width: 761px) {
+  .shell.hasPanels:not(.rail) .panels {
+    padding-left: 280px;
+  }
 }
 .panels::-webkit-scrollbar { display: none; }
 
@@ -415,12 +455,16 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .welcomeDismiss { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; color: var(--muted); }
 
 /* ------------------------------------------------------------
-   Posts — flat on the white panel, 1px dividers, 32px avatars,
-   weight-driven 12–15px type.
+   Posts — flat on the white panel, quiet inset rules between
+   rows, 32px avatars, weight-driven 12–15px type.
    ------------------------------------------------------------ */
-.postsList { border-top: 1px solid var(--line); }
-/* Posts rise in via CSS (see post.tsx) — no JS frames gate visibility. */
-.post { padding: 12px 16px; border-bottom: 1px solid var(--line); animation: postIn 0.32s var(--ease-out) backwards; }
+.postsList { border-top: 1px solid var(--hairline); }
+/* Posts rise in via CSS (see post.tsx) — no JS frames gate visibility.
+   The separator starts at the text column, not the card edge — a full-width
+   line reads as a wall; an inset one reads as a list. */
+.post { position: relative; padding: 14px 16px; animation: postIn 0.32s var(--ease-out) backwards; }
+.post::after { content: ""; position: absolute; left: 60px; right: 0; bottom: 0; height: 1px; background: var(--hairline); }
+.post:last-child::after { display: none; }
 @keyframes postIn { from { opacity: 0; transform: translateY(10px); } }
 .postGrid { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; }
 .postMain { min-width: 0; }
@@ -521,17 +565,17 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .joinButton.joined::before, .goingButton.on::before { display: none; }
 .joinButton.joined:hover, .goingButton.on:hover { background: var(--well); color: var(--text-2); border-color: var(--line); }
 
-/* Explore / directories — compact rows; these surfaces are for scanning. */
-.exploreSection { padding: 10px 0; border-bottom: 1px solid var(--line); }
-.exploreSection:last-child { border-bottom: 0; }
+/* Explore / directories — compact rows; these surfaces are for scanning.
+   Sections separate with whitespace and their small-caps titles, not lines. */
+.exploreSection { padding: 14px 0 10px; }
 .exploreTitle { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 6px; }
 .searchPill {
   display: flex; align-items: center; gap: 10px;
   background: var(--well); border-radius: 999px;
-  height: 40px; padding: 0 14px; color: var(--muted);
+  height: 42px; padding: 0 16px; color: var(--muted);
   transition: background 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
 }
-.searchPill:focus-within { background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.searchPill:focus-within { background: var(--card); box-shadow: 0 0 0 1.5px var(--charcoal); }
 .searchPill input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--text); font-size: var(--text-body); }
 .searchPill input::placeholder { color: var(--muted); }
 .searchPill button { display: grid; place-items: center; color: var(--muted); min-width: 24px; min-height: 24px; border-radius: 999px; }
@@ -543,29 +587,33 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .collegeCopy strong { font-weight: 600; font-size: var(--text-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .collegeCopy span { color: var(--muted); font-size: var(--text-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .collegeCopy:hover strong { text-decoration: underline; text-underline-offset: 3px; }
-.trendItem { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 6px; border-radius: var(--radius-media); transition: background 0.15s, transform 0.2s var(--ease-out); }
+.trendItem { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 8px 6px; border-radius: var(--radius-media); transition: background 0.15s, transform 0.2s var(--ease-out); }
 .trendItem:hover { background: var(--well); transform: translateX(2px); }
-.trendNumber { font-size: 14px; font-weight: 700; color: var(--muted); width: 16px; text-align: center; flex: 0 0 auto; transition: color 0.15s; }
+/* Editorial rank, not a hashtag — a quiet zero-padded numeral, tabular so
+   the column reads as a chart axis. */
+.trendNumber { font-size: 11px; font-weight: 600; color: var(--muted); width: 20px; text-align: left; flex: 0 0 auto; font-variant-numeric: tabular-nums; letter-spacing: 0.05em; padding-top: 4px; transition: color 0.15s; }
 .trendItem:hover .trendNumber { color: var(--text); }
 .trendTag { font-weight: 600; }
 .trendMeta { color: var(--muted); font-size: var(--text-body-sm); margin-top: 1px; }
 
-/* College pages. */
-.collegeHero { display: flex; gap: 14px; align-items: flex-start; padding: 8px 0 18px; }
-.collegeLogoLarge { width: 56px; height: 56px; border-radius: var(--radius-media); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 17px; flex: 0 0 auto; }
+/* College pages. The name + meta block centers against the logo so the
+   header reads as one aligned unit instead of three drifting baselines. */
+.collegeHero { display: flex; gap: 16px; align-items: flex-start; padding: 4px 0 18px; }
+.collegeLogoLarge { width: 56px; height: 56px; border-radius: var(--radius-media); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 16px; letter-spacing: 0.02em; flex: 0 0 auto; }
 .collegeHeroMain { min-width: 0; flex: 1; }
+.collegeHeroId { min-height: 56px; display: flex; flex-direction: column; justify-content: center; }
 .collegeHeroNameRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.collegeHeroName { font-size: 20px; line-height: 1.4; font-weight: 700; letter-spacing: -0.01em; }
-.collegeHeroMeta { color: var(--muted); font-size: 13px; margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.collegeHeroName { font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+.collegeHeroMeta { color: var(--muted); font-size: 13px; margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .collegeHeroAbout { margin-top: 8px; font-size: 15px; line-height: 1.4; color: var(--text-2); max-width: 560px; }
 .collegeHeroFacts { margin-top: 10px; font-size: 13px; color: var(--text-2); }
 
 /* The campus briefing — questions, verdicts, doors into threads. */
-.briefing { padding: 4px 20px 0; border-bottom: 1px solid var(--line); }
+.briefing { padding: 4px 20px 0; }
 .briefingTitle { font-size: 20px; line-height: 1.4; font-weight: 700; letter-spacing: -0.01em; }
 .briefingSub { margin: 4px 0 6px; color: var(--text-2); font-size: 13px; line-height: 1.4; max-width: 54ch; }
 .briefingRow { padding: 14px 0 12px; }
-.briefingRow + .briefingRow { border-top: 1px solid var(--line); }
+.briefingRow + .briefingRow { border-top: 1px solid var(--hairline); }
 .briefingQuestion { font-size: 15px; font-weight: 600; }
 .briefingQuote { margin: 6px 0 8px; font-size: 15px; line-height: 1.45; }
 .briefingQuote::before { content: "“"; color: var(--muted); }
@@ -580,18 +628,16 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .profileHead { display: flex; gap: 12px; padding: 4px 0 12px; align-items: flex-start; }
 .profileAvatar { width: 52px; height: 52px; border-radius: 999px; object-fit: cover; background: var(--well); flex: 0 0 auto; }
 .profileBio { margin-top: 5px; font-size: var(--text-body-sm); line-height: 1.4; color: var(--text-2); max-width: 520px; }
-.settingsRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.settingsRow:last-child { border-bottom: 0; }
+.settingsRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
 .settingsRow > span { color: var(--text-2); font-size: var(--text-body-sm); }
 .resetDemo { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; background: none; border: 0; padding: 4px 2px; cursor: pointer; text-decoration: underline transparent; text-underline-offset: 3px; transition: text-decoration-color 0.15s ease, color 0.15s ease; }
 .resetDemo:hover { color: var(--text); text-decoration-color: var(--text-2); }
 .resetActions { display: inline-flex; gap: 8px; }
 
-/* Activity — a receipt of what this browser actually did: plain hairline
-   rows, primary text truncating, quiet right-aligned meta. */
-.activityRow { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 11px 20px; border-bottom: 1px solid var(--line); color: inherit; transition: background 0.15s ease; }
+/* Activity — a receipt of what this browser actually did: whitespace-
+   separated rows with a wash on hover, quiet right-aligned meta. */
+.activityRow { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 10px 20px; border-radius: var(--radius-media); color: inherit; transition: background 0.15s ease; }
 .activityRow:hover { background: var(--well); }
-.activityRow:last-child { border-bottom: 0; }
 .activityMain { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: var(--text-body-sm); line-height: 1.45; color: var(--text); }
 .activityMain strong { font-weight: 600; }
 .activityTime { flex: 0 0 auto; color: var(--text-2); font-size: var(--text-caption); }
@@ -602,8 +648,9 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 /* Events — a schedule is scanned, not savored: tight rows, small date
    column, the Going action compact. */
 .monthHead { color: var(--muted); font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 0 2px; }
-.eventRow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 24px; transition: background 0.15s; }
-.eventRow:last-child { border-bottom: 0; }
+.eventRow { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; scroll-margin-top: 24px; transition: background 0.15s; }
+.eventRow::after { content: ""; position: absolute; left: 54px; right: 0; bottom: 0; height: 1px; background: var(--hairline); }
+.eventRow:last-child::after { display: none; }
 .eventRow:hover { background: var(--well); }
 /* Arriving from a post's "Upcoming:" link — wash the row you landed on. */
 .eventRow:target { background: var(--well); }
@@ -692,7 +739,10 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .replyComposer button { color: var(--blue); display: grid; place-items: center; min-width: 34px; min-height: 34px; border-radius: 999px; }
 .replyComposer button:hover { background: var(--well); }
 .sampleReplies { padding: 0 20px 18px; }
-.sampleReplies > div { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.sampleReplies > div { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 0; }
+.sampleReplies > div::after { content: ""; position: absolute; left: 40px; right: 0; bottom: 0; height: 1px; background: var(--hairline); }
+.sampleReplies > div:last-child::after { display: none; }
+.sampleReplies > .threadEmpty::after { display: none; }
 .miniAvatar { width: 28px; height: 28px; border-radius: 999px; background: var(--well); color: var(--text-2); display: grid; place-items: center; font-size: 12px; object-fit: cover; }
 .miniAvatar.light { background: var(--card); border: 1px solid var(--line); color: var(--text-2); }
 .sampleReplies p { margin: 3px 0 0; font-size: var(--text-body); line-height: 1.4; }

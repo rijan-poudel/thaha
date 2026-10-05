@@ -58,7 +58,7 @@ function SearchPanelContent({ onClose }: { onClose: () => void }) {
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
+            placeholder="Search Campus Nepal"
             aria-label="Search colleges, people, reviews"
           />
           <AnimatePresence initial={false}>
@@ -83,7 +83,7 @@ function SearchPanelContent({ onClose }: { onClose: () => void }) {
           {results.q ? (
             <SearchResultsList query={query} results={results} />
           ) : (
-            <>
+            <div className="padAll">
               <div className="exploreSection">
                 <div className="exploreTitle">Trending topics</div>
                 <TrendList trends={results.trendHits.slice(0, 7)} />
@@ -94,7 +94,7 @@ function SearchPanelContent({ onClose }: { onClose: () => void }) {
                   <CollegeSuggestionRow key={college.slug} college={college} />
                 ))}
               </div>
-            </>
+            </div>
           )}
         </section>
       </div>

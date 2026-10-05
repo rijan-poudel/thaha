@@ -100,7 +100,7 @@ export function TrendList({ trends }: { trends: Trend[] }) {
   const router = useRouter();
   return (
     <>
-      {trends.map((trend) => (
+      {trends.map((trend, index) => (
         <button
           key={trend.tag}
           className="trendItem"
@@ -109,7 +109,7 @@ export function TrendList({ trends }: { trends: Trend[] }) {
             router.push("/");
           }}
         >
-          <div className="trendNumber">#</div>
+          <div className="trendNumber">{String(index + 1).padStart(2, "0")}</div>
           <div>
             <div className="trendTag">{trend.tag}</div>
             <div className="trendMeta">
@@ -193,20 +193,20 @@ export function SearchResultsList({
   return (
     <>
       <div className="padAll">
-        {q && (
-          <p className="pageSub counts" aria-live="polite">
-            <CountUp value={postHits.length} /> {postHits.length === 1 ? "review" : "reviews"} ·{" "}
-            <CountUp value={collegeHits.length} /> {collegeHits.length === 1 ? "college" : "colleges"} ·{" "}
-            <CountUp value={peopleHits.length} /> {peopleHits.length === 1 ? "person" : "people"}
-          </p>
-        )}
+      {q && (
+        <p className="pageSub counts" aria-live="polite">
+          <CountUp value={postHits.length} /> {postHits.length === 1 ? "review" : "reviews"} ·{" "}
+          <CountUp value={collegeHits.length} /> {collegeHits.length === 1 ? "college" : "colleges"} ·{" "}
+          <CountUp value={peopleHits.length} /> {peopleHits.length === 1 ? "person" : "people"}
+        </p>
+      )}
 
-        {trendHits.length > 0 && (
-          <div className="exploreSection">
-            <div className="exploreTitle">Trending topics</div>
-            <TrendList trends={trendHits} />
-          </div>
-        )}
+      {trendHits.length > 0 && (
+        <div className="exploreSection">
+          <div className="exploreTitle">Trending topics</div>
+          <TrendList trends={trendHits} />
+        </div>
+      )}
 
         {collegeHits.length > 0 && (
           <div className="exploreSection">
@@ -339,16 +339,18 @@ export function CollegeHero({
         {college.monogram}
       </div>
       <div className="collegeHeroMain">
-        <div className="collegeHeroNameRow">
-          <div className="collegeHeroName">{college.name}</div>
-          <JoinToggle slug={college.slug} />
-        </div>
-        <div className="collegeHeroMeta">
-          <span>{college.city}</span>
-          <span className="dot">·</span>
-          <span>{college.category}</span>
-          <span className="dot">·</span>
-          <span>{college.university}</span>
+        <div className="collegeHeroId">
+          <div className="collegeHeroNameRow">
+            <div className="collegeHeroName">{college.name}</div>
+            <JoinToggle slug={college.slug} />
+          </div>
+          <div className="collegeHeroMeta">
+            <span>{college.city}</span>
+            <span className="dot">·</span>
+            <span>{college.category}</span>
+            <span className="dot">·</span>
+            <span>{college.university}</span>
+          </div>
         </div>
         <p className="collegeHeroAbout">{college.about}</p>
         <p className="collegeHeroFacts">
