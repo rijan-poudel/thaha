@@ -11,7 +11,6 @@ import {
 import { MotionConfig } from "framer-motion";
 import {
   EVENTS,
-  ME,
   POSTS,
   REPLIES,
   type CampusEvent,
@@ -19,13 +18,23 @@ import {
   type Post,
   type Reply,
 } from "@/lib/social/data";
+import {
+  storedToPost,
+  storedToReply,
+  toggleInPersisted,
+  updatePersistedSocial,
+  usePersistedSocial,
+} from "./persisted";
 
 /**
  * The client store — every bit of prototype interactivity lives here:
  * likes, reposts, saves, follows, replies, event interest, reports, the
- * compose modal and the active trend tag. Seeded from the data module on
- * mount. Threads open by navigation (intercepted into a modal on feed
- * surfaces), so thread state lives in the URL, not here.
+ * compose modal and the active trend tag. Persisted slices (posts, replies
+ * and every interaction set) derive from the localStorage blob in
+ * persisted.ts, so they survive a refresh; only ephemeral UI state — the
+ * compose modal, the active tag, toasts — stays in React state. Threads
+ * open by navigation (intercepted into a modal on feed surfaces), so
+ * thread state lives in the URL, not here.
  */
 
 export interface ComposeDraft {
@@ -38,6 +47,12 @@ export interface ComposeDraft {
 export interface Toast {
   id: number;
   message: string;
+}
+
+/** Real signed-in user resolved on the server, or null in the demo persona. */
+export interface SessionInfo {
+  displayName: string;
+  email: string;
 }
 
 interface SocialStore {
@@ -55,6 +70,7 @@ interface SocialStore {
   composeOpen: boolean;
   composeCollege: string | null;
   toasts: Toast[];
+  session: SessionInfo | null;
 
   togglePostLike: (id: string) => void;
   toggleReplyLike: (id: string) => void;
@@ -73,66 +89,93 @@ interface SocialStore {
 
 const SocialContext = createContext<SocialStore | null>(null);
 
-export function SocialProvider({ children }: { children: ReactNode }) {
-  const [posts, setPosts] = useState<Post[]>(POSTS);
-  const [replies, setReplies] = useState<Reply[]>(REPLIES);
-  const [events] = useState<CampusEvent[]>(EVENTS);
-  const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
-  const [likedReplies, setLikedReplies] = useState<Set<string>>(new Set());
-  const [savedPosts, setSavedPosts] = useState<Set<string>>(new Set());
-  const [reposted, setReposted] = useState<Set<string>>(new Set());
-  const [following, setFollowing] = useState<Set<string>>(
-    new Set(["pulchowk-campus"]),
-  );
-  const [interested, setInterested] = useState<Set<string>>(
-    new Set(["e2", "e4"]),
-  );
-  const [reportedIds, setReportedIds] = useState<Set<string>>(new Set());
+export function SocialProvider({
+  children,
+  session = null,
+}: {
+  children: ReactNode;
+  session?: SessionInfo | null;
+}) {
+  const persisted = usePersistedSocial();
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [composeOpen, setComposeOpen] = useState(false);
   const [composeCollege, setComposeCollege] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const toggleInSet = (
-    setter: React.Dispatch<React.SetStateAction<Set<string>>>,
-    id: string,
-  ) => {
-    setter((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
+  // User content is stored as drafts and rebuilt against the current
+  // persona; seed content always comes fresh from the data module.
+  const posts = useMemo<Post[]>(
+    () => [...(persisted?.posts ?? []).map(storedToPost), ...POSTS],
+    [persisted],
+  );
+  const replies = useMemo<Reply[]>(
+    () => [...(persisted?.replies ?? []).map(storedToReply), ...REPLIES],
+    [persisted],
+  );
+
+  const likedPosts = useMemo(
+    () => new Set(persisted?.likedPosts ?? []),
+    [persisted],
+  );
+  const likedReplies = useMemo(
+    () => new Set(persisted?.likedReplies ?? []),
+    [persisted],
+  );
+  const savedPosts = useMemo(
+    () => new Set(persisted?.savedPosts ?? []),
+    [persisted],
+  );
+  const following = useMemo(
+    () => new Set(persisted?.following ?? ["pulchowk-campus"]),
+    [persisted],
+  );
+  const interested = useMemo(
+    () => new Set(persisted?.interested ?? ["e2", "e4"]),
+    [persisted],
+  );
+  const reposted = useMemo(
+    () => new Set(persisted?.reposted ?? []),
+    [persisted],
+  );
+  // Reporting is one-way: a reported post stays flagged.
+  const reportedIds = useMemo(
+    () => new Set(persisted?.reported ?? []),
+    [persisted],
+  );
 
   const togglePostLike = useCallback(
-    (id: string) => toggleInSet(setLikedPosts, id),
+    (id: string) => toggleInPersisted("likedPosts", id),
     [],
   );
   const toggleReplyLike = useCallback(
-    (id: string) => toggleInSet(setLikedReplies, id),
+    (id: string) => toggleInPersisted("likedReplies", id),
     [],
   );
-  const toggleSave = useCallback((id: string) => toggleInSet(setSavedPosts, id), []);
+  const toggleSave = useCallback(
+    (id: string) => toggleInPersisted("savedPosts", id),
+    [],
+  );
   const toggleFollow = useCallback(
-    (slug: string) => toggleInSet(setFollowing, slug),
+    (slug: string) => toggleInPersisted("following", slug),
     [],
   );
-  const toggleRepost = useCallback((id: string) => toggleInSet(setReposted, id), []);
+  const toggleRepost = useCallback(
+    (id: string) => toggleInPersisted("reposted", id),
+    [],
+  );
   const toggleInterested = useCallback(
-    (id: string) => toggleInSet(setInterested, id),
+    (id: string) => toggleInPersisted("interested", id),
     [],
   );
-
-  // Reporting is one-way: a reported post stays flagged for this session.
-  const markReported = useCallback((id: string) => {
-    setReportedIds((prev) => {
-      if (prev.has(id)) return prev;
-      const next = new Set(prev);
-      next.add(id);
-      return next;
-    });
-  }, []);
+  const markReported = useCallback(
+    (id: string) =>
+      updatePersistedSocial((prev) =>
+        prev.reported.includes(id)
+          ? prev
+          : { ...prev, reported: [...prev.reported, id] },
+      ),
+    [],
+  );
 
   const setActiveTagSafe = useCallback((tag: string | null) => {
     setActiveTag((prev) => (prev === tag ? null : tag));
@@ -140,19 +183,19 @@ export function SocialProvider({ children }: { children: ReactNode }) {
 
   const addReply = useCallback(
     (postId: string, content: string, parent?: string) => {
-      const id = `ur${Date.now()}`;
-      setReplies((prev) => [
+      updatePersistedSocial((prev) => ({
         ...prev,
-        {
-          id,
-          postId,
-          author: ME,
-          parent,
-          content,
-          timeAgo: "Just now",
-          likes: 0,
-        },
-      ]);
+        replies: [
+          ...prev.replies,
+          {
+            kind: "reply" as const,
+            at: Date.now(),
+            postId,
+            parent,
+            content,
+          },
+        ],
+      }));
     },
     [],
   );
@@ -174,21 +217,20 @@ export function SocialProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const submitPost = useCallback((draft: ComposeDraft) => {
-    const id = `up${Date.now()}`;
-    setPosts((prev) => [
-      {
-        id,
-        author: draft.anonymous ? "" : ME,
-        college: draft.college,
-        content: draft.content,
-        timeAgo: "Just now",
-        likes: 0,
-        reposts: 0,
-        flair: draft.flair,
-        anonymous: draft.anonymous,
-      },
+    updatePersistedSocial((prev) => ({
       ...prev,
-    ]);
+      posts: [
+        ...prev.posts,
+        {
+          kind: "post" as const,
+          at: Date.now(),
+          content: draft.content,
+          college: draft.college,
+          flair: draft.flair,
+          anonymous: draft.anonymous,
+        },
+      ],
+    }));
     setComposeOpen(false);
   }, []);
 
@@ -196,7 +238,7 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     () => ({
       posts,
       replies,
-      events,
+      events: EVENTS,
       likedPosts,
       likedReplies,
       savedPosts,
@@ -208,6 +250,7 @@ export function SocialProvider({ children }: { children: ReactNode }) {
       composeOpen,
       composeCollege,
       toasts,
+      session,
       togglePostLike,
       toggleReplyLike,
       toggleSave,
@@ -225,7 +268,6 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     [
       posts,
       replies,
-      events,
       likedPosts,
       likedReplies,
       savedPosts,
@@ -237,6 +279,7 @@ export function SocialProvider({ children }: { children: ReactNode }) {
       composeOpen,
       composeCollege,
       toasts,
+      session,
       togglePostLike,
       toggleReplyLike,
       toggleSave,

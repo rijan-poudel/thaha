@@ -2,7 +2,6 @@
 
 import {
   useCallback,
-  useEffect,
   useState,
   useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
@@ -11,10 +10,8 @@ import {
 import {
   AnimatePresence,
   motion,
-  useMotionValue,
   useReducedMotion,
   useSpring,
-  useTransform,
   type MotionValue,
 } from "framer-motion";
 import { Check } from "lucide-react";
@@ -34,9 +31,13 @@ export const SPRING = { type: "spring", stiffness: 420, damping: 32 } as const;
 export const RISE = { duration: 0.28, ease: [0.22, 1, 0.36, 1] } as const;
 
 /**
- * A number that rolls to its next value instead of snapping — used for
- * like/repost counts and the search result tallies. Formats through the
- * same helpers the static counts use, so 1.2K rolls through 1.1K.
+ * A count that is ALWAYS exact: plain React text, committed without a
+ * single animation frame. An earlier version rolled numbers through
+ * framer's useSpring — but springs run on the rAF frameloop, so in a
+ * frame-throttled tab (background window, battery saver, low-end device)
+ * the number sat frozen at its old value while the heart showed the
+ * opposite. Counts are content, not decoration: the LikeWrap/Repost pop
+ * carries the moment, the number must tell the truth instantly.
  */
 export function CountUp({
   value,
@@ -48,21 +49,7 @@ export function CountUp({
   className?: string;
 }) {
   const fmt = format ?? ((n: number) => Math.round(n).toLocaleString("en-US"));
-  const reduce = useReducedMotion();
-  const raw = useMotionValue(value);
-  const spring = useSpring(raw, { stiffness: 300, damping: 32 });
-  const text = useTransform(spring, (v) => fmt(v));
-
-  useEffect(() => {
-    if (reduce) {
-      raw.set(value);
-      spring.jump(value);
-    } else {
-      raw.set(value);
-    }
-  }, [raw, spring, reduce, value]);
-
-  return <motion.span className={className}>{text}</motion.span>;
+  return <span className={className}>{fmt(value)}</span>;
 }
 
 function subscribePointerFine(onChange: () => void) {

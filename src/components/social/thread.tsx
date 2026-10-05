@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Heart, MessageCircle, Repeat2, Send, X } from "lucide-react";
@@ -9,7 +9,7 @@ import { PersonAvatar } from "./avatar";
 import { useSocial } from "./store";
 import { useModalBehavior } from "./modal";
 import { PostAvatar } from "./post";
-import { ME, resolveReply, type FeedPost } from "@/lib/social/data";
+import { ME, resolvePost, resolveReply, type FeedPost } from "@/lib/social/data";
 
 /**
  * A thread: the original post with live counts, the reply composer, and
@@ -157,15 +157,17 @@ export function ThreadView({ post }: { post: FeedPost }) {
 }
 
 /**
- * The intercepted /post/[id] route: the thread floats as a modal over
- * whatever feed surface the user was on. Closing returns to that surface —
- * the URL said /post/[id] the whole time, so the thread stays shareable.
+ * Shared floating-modal chrome for the thread surfaces — overlay, dialog
+ * box, header and close behavior. Body varies by surface.
  */
-export function InterceptedThread({ post }: { post: FeedPost }) {
-  const router = useRouter();
+function ThreadModal({
+  close,
+  children,
+}: {
+  close: () => void;
+  children: ReactNode;
+}) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const close = () => router.back();
-
   useModalBehavior(true, close, dialogRef);
 
   return (
@@ -197,9 +199,49 @@ export function InterceptedThread({ post }: { post: FeedPost }) {
               <X size={19} />
             </button>
           </div>
-          <ThreadView post={post} />
+          {children}
         </motion.div>
       </motion.div>
     </AnimatePresence>
+  );
+}
+
+/**
+ * The intercepted /post/[id] route: the thread floats as a modal over
+ * whatever feed surface the user was on. Closing returns to that surface —
+ * the URL said /post/[id] the whole time, so the thread stays shareable.
+ */
+export function InterceptedThread({ post }: { post: FeedPost }) {
+  const router = useRouter();
+  const close = useCallback(() => router.back(), [router]);
+  return (
+    <ThreadModal close={close}>
+      <ThreadView post={post} />
+    </ThreadModal>
+  );
+}
+
+/**
+ * The intercepted route when the server's seed data doesn't know the id —
+ * the post may have been composed in this browser (it lives in the local
+ * store, not on the server). Falls back to a closable empty state when the
+ * store doesn't have it either.
+ */
+export function StoreThread({ id }: { id: string }) {
+  const { posts } = useSocial();
+  const router = useRouter();
+  const close = useCallback(() => router.back(), [router]);
+  const post = posts.find((p) => p.id === id);
+  return (
+    <ThreadModal close={close}>
+      {post ? (
+        <ThreadView post={resolvePost(post)} />
+      ) : (
+        <div className="threadEmpty" style={{ margin: "28px 20px" }}>
+          <strong>This thread isn&apos;t here</strong>
+          <span>It may have lived in another browser session.</span>
+        </div>
+      )}
+    </ThreadModal>
   );
 }

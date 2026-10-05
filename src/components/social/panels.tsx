@@ -8,6 +8,7 @@ import { SPRING } from "./motion";
 import { PersonAvatar } from "./avatar";
 import { PanelMenu } from "./menu";
 import { PostItem } from "./post";
+import { useSocial } from "./store";
 import {
   CollegeSuggestionRow,
   CollegesDirectory,
@@ -23,7 +24,7 @@ import {
   EVENTS,
   ME,
   collegeBySlug,
-  postsByAuthor,
+  resolvePost,
   studentByUsername,
 } from "@/lib/social/data";
 import type { PanelType } from "./prefs";
@@ -119,9 +120,14 @@ export function ActivityScreen() {
 
 /** Profile — the same screen the /profile route renders. */
 export function ProfileScreen() {
+  const { session, posts: allPosts } = useSocial();
   const me = studentByUsername(ME)!;
   const college = collegeBySlug(me.college);
-  const posts = postsByAuthor(ME);
+  // The store's full post list, resolved for cards — includes posts this
+  // browser composed as ME (anonymous ones stay off the profile by design).
+  const posts = allPosts
+    .filter((post) => post.author === ME)
+    .map(resolvePost);
 
   return (
     <section className="feedSurface">
@@ -144,20 +150,25 @@ export function ProfileScreen() {
 
       <div className="padBottom">
         <div className="exploreTitle">Account</div>
-        <div className="settingsRow">
-          <span>Reviews are public; your email never is.</span>
-          <Link href="/sign-in" className="joinButton">
-            Sign in
-          </Link>
-        </div>
-        <div className="settingsRow">
-          <span>Done for now?</span>
-          <form action={signOutAction}>
-            <button type="submit" className="joinButton">
-              Sign out
-            </button>
-          </form>
-        </div>
+        {session ? (
+          <div className="settingsRow">
+            <span>
+              Signed in as {session.displayName} · {session.email}
+            </span>
+            <form action={signOutAction}>
+              <button type="submit" className="joinButton">
+                Sign out
+              </button>
+            </form>
+          </div>
+        ) : (
+          <div className="settingsRow">
+            <span>Reviews are public; your email never is.</span>
+            <Link href="/sign-in" className="joinButton">
+              Sign in
+            </Link>
+          </div>
+        )}
       </div>
 
       <SavedReviews />

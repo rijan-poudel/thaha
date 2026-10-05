@@ -17,6 +17,7 @@ import {
   collegeBySlug,
   formatCount,
   formatExact,
+  resolvePost,
   type CampusEvent,
   type College,
   type FeedPost,
@@ -511,7 +512,8 @@ export function EventsFeed({ events }: { events: CampusEvent[] }) {
                       >
                         {going ? (
                           <>
-                            Going <Check size={13} strokeWidth={3} />
+                            Going <Check size={13} strokeWidth={3} /> ·{" "}
+                            {formatExact(event.going + 1)}
                           </>
                         ) : (
                           <>Going · {formatExact(event.going)}</>
@@ -535,10 +537,13 @@ export function EventsFeed({ events }: { events: CampusEvent[] }) {
   );
 }
 
-/** Saved reviews — reviews are reference material; this is the shortlist. */
+/** Saved reviews — reviews are reference material; this is the shortlist.
+ * Resolves from the store so posts composed here can be saved too. */
 export function SavedReviews() {
-  const { savedPosts } = useSocial();
-  const saved = FEED_POSTS.filter((post) => savedPosts.has(post.id));
+  const { savedPosts, posts } = useSocial();
+  const saved = posts
+    .filter((post) => savedPosts.has(post.id))
+    .map(resolvePost);
   if (saved.length === 0) return null;
   return (
     <>
