@@ -179,6 +179,17 @@ export function updatePersistedSocial(
   window.dispatchEvent(new Event(`thaha:${KEY}`));
 }
 
+/** Wipe the blob — back to the seed defaults. The subscriber event makes
+ * every surface re-render from seed immediately. */
+export function resetPersistedSocial(): void {
+  try {
+    window.localStorage.removeItem(KEY);
+  } catch {
+    // Nothing to clear in private mode.
+  }
+  window.dispatchEvent(new Event(`thaha:${KEY}`));
+}
+
 /** Toggle an id inside one of the blob's string arrays. */
 export function toggleInPersisted(
   field:

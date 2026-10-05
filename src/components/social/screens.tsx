@@ -11,7 +11,6 @@ import { useSocial } from "./store";
 import { PostItem } from "./post";
 import {
   COLLEGES,
-  FEED_POSTS,
   STUDENTS,
   TRENDS,
   collegeBySlug,
@@ -131,11 +130,15 @@ interface SiteSearchResults {
   postHits: FeedPost[];
 }
 
-/** The one search used by the search panel and the explore page. */
+/** The one search used by the search panel and the explore page. Searches
+ * the store's full post list, so posts composed in this browser are
+ * findable too. */
 export function useSiteSearch(query: string): SiteSearchResults {
+  const { posts } = useSocial();
   const q = query.trim().toLowerCase();
   return useMemo(() => {
     const match = (text: string) => !q || text.toLowerCase().includes(q);
+    const postPool = posts.map(resolvePost);
     return {
       q,
       trendHits: TRENDS.filter((trend) => match(`${trend.tag} ${trend.context}`)),
@@ -149,13 +152,13 @@ export function useSiteSearch(query: string): SiteSearchResults {
           !student.official &&
           match(`${student.name} ${student.username} ${student.program} ${student.bio}`),
       ),
-      postHits: FEED_POSTS.filter((post) =>
+      postHits: postPool.filter((post) =>
         match(
           `${post.text} ${post.name} ${post.collegeName} ${post.tags?.join(" ") ?? ""}`,
         ),
       ),
     };
-  }, [q]);
+  }, [q, posts]);
 }
 
 /**
@@ -325,8 +328,11 @@ export function CollegeHero({
   postCount,
 }: {
   college: College;
+  /** Seed-post baseline from the server; posts composed here add to it. */
   postCount: number;
 }) {
+  const { userPosts } = useSocial();
+  const count = postCount + userPosts.filter((post) => post.college === college.slug).length;
   return (
     <div className="collegeHero">
       <div className="collegeLogoLarge" style={{ background: college.accent }}>
@@ -348,9 +354,44 @@ export function CollegeHero({
         <p className="collegeHeroFacts">
           <CountUp value={college.members} format={formatCount} /> students ·{" "}
           <CountUp value={college.active} format={formatCount} /> active now ·{" "}
-          {postCount} {postCount === 1 ? "review" : "reviews"} &amp; posts
+          {count} {count === 1 ? "review" : "reviews"} &amp; posts
         </p>
       </div>
+    </div>
+  );
+}
+
+/**
+ * A college's post list, store-aware: posts composed in this browser for
+ * this campus sit above the seed posts, so "Add your take" visibly lands.
+ * Only userPosts are pulled from the store — the seed arrives once, via
+ * the seedPosts prop.
+ */
+export function CollegePosts({
+  slug,
+  seedPosts,
+}: {
+  slug: string;
+  seedPosts: FeedPost[];
+}) {
+  const { userPosts } = useSocial();
+  const collegePosts = [
+    ...userPosts.filter((post) => post.college === slug).map(resolvePost),
+    ...seedPosts,
+  ];
+  if (collegePosts.length === 0) {
+    return (
+      <div className="emptyState">
+        <strong>Nothing from this campus yet</strong>
+        <span>Be the first to review it — the juniors are waiting.</span>
+      </div>
+    );
+  }
+  return (
+    <div className="postsList flush">
+      {collegePosts.map((post) => (
+        <PostItem key={post.id} post={post} />
+      ))}
     </div>
   );
 }

@@ -56,7 +56,10 @@ export interface SessionInfo {
 }
 
 interface SocialStore {
+  /** Every post — user-composed first, then the seed. */
   posts: Post[];
+  /** Only what this browser composed (the seed posts are NOT here). */
+  userPosts: Post[];
   replies: Reply[];
   events: CampusEvent[];
   likedPosts: Set<string>;
@@ -104,10 +107,11 @@ export function SocialProvider({
 
   // User content is stored as drafts and rebuilt against the current
   // persona; seed content always comes fresh from the data module.
-  const posts = useMemo<Post[]>(
-    () => [...(persisted?.posts ?? []).map(storedToPost), ...POSTS],
+  const userPosts = useMemo<Post[]>(
+    () => (persisted?.posts ?? []).map(storedToPost),
     [persisted],
   );
+  const posts = useMemo<Post[]>(() => [...userPosts, ...POSTS], [userPosts]);
   const replies = useMemo<Reply[]>(
     () => [...(persisted?.replies ?? []).map(storedToReply), ...REPLIES],
     [persisted],
@@ -237,6 +241,7 @@ export function SocialProvider({
   const value = useMemo<SocialStore>(
     () => ({
       posts,
+      userPosts,
       replies,
       events: EVENTS,
       likedPosts,
@@ -267,6 +272,7 @@ export function SocialProvider({
     }),
     [
       posts,
+      userPosts,
       replies,
       likedPosts,
       likedReplies,

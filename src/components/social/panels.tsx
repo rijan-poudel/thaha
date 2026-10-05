@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, X } from "lucide-react";
@@ -8,6 +8,7 @@ import { SPRING } from "./motion";
 import { PersonAvatar } from "./avatar";
 import { PanelMenu } from "./menu";
 import { PostItem } from "./post";
+import { resetPersistedSocial } from "./persisted";
 import { useSocial } from "./store";
 import {
   CollegeSuggestionRow,
@@ -101,26 +102,101 @@ function SearchPanelContent({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Activity — honest empty state until the backend lands. */
+/** Activity — the trail this browser actually left: replies you wrote,
+ * reviews you saved, campuses you follow. Real store data, not a simulated
+ * notification feed; a fresh visitor gets the honest empty state. */
 export function ActivityScreen() {
+  const { posts, replies, savedPosts, following } = useSocial();
+
+  const saved = useMemo(
+    () => posts.filter((post) => savedPosts.has(post.id)).map(resolvePost),
+    [posts, savedPosts],
+  );
+  const followedColleges = useMemo(
+    () => COLLEGES.filter((college) => following.has(college.slug)),
+    [following],
+  );
+
+  if (replies.length === 0 && saved.length === 0 && followedColleges.length === 0) {
+    return (
+      <section className="feedSurface">
+        <div className="padAll">
+          <div className="emptyPanel">
+            <strong>Nothing yet</strong>
+            <span>
+              Replies, saves and follows will land here once the campus starts
+              talking back.
+            </span>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="feedSurface">
-      <div className="padAll">
-        <div className="emptyPanel">
-          <strong>Nothing yet</strong>
-          <span>
-            Replies, saves and follows will land here once the campus starts
-            talking back.
-          </span>
+      {replies.length > 0 && (
+        <div className="exploreSection">
+          <div className="exploreTitle padTitle">Your replies</div>
+          {replies.map((reply) => {
+            const parent = posts.find((post) => post.id === reply.postId);
+            if (!parent) return null;
+            const on = parent.author === ME ? "your post" : resolvePost(parent).name;
+            return (
+              <Link
+                key={reply.id}
+                href={`/post/${reply.postId}`}
+                className="activityRow"
+              >
+                <span className="activityMain">
+                  <strong>On {on}</strong> — {reply.content}
+                </span>
+                <span className="activityTime">{reply.timeAgo}</span>
+              </Link>
+            );
+          })}
         </div>
-      </div>
+      )}
+
+      {saved.length > 0 && (
+        <div className="exploreSection">
+          <div className="exploreTitle padTitle">Saved reviews</div>
+          {saved.map((post) => (
+            <Link key={post.id} href={`/post/${post.id}`} className="activityRow">
+              <span className="activityMain">
+                <strong>{post.name}</strong> — {post.text}
+              </span>
+              <span className="activityTime">{post.collegeName}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {followedColleges.length > 0 && (
+        <div className="exploreSection">
+          <div className="exploreTitle padTitle">Campuses you follow</div>
+          {followedColleges.map((college) => (
+            <Link
+              key={college.slug}
+              href={`/college/${college.slug}`}
+              className="activityRow"
+            >
+              <span className="activityMain">
+                <strong>{college.name}</strong> — {college.city}
+              </span>
+              <span className="activityTime">{college.category}</span>
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
 /** Profile — the same screen the /profile route renders. */
 export function ProfileScreen() {
-  const { session, posts: allPosts } = useSocial();
+  const { session, posts: allPosts, pushToast } = useSocial();
+  const [confirmReset, setConfirmReset] = useState(false);
   const me = studentByUsername(ME)!;
   const college = collegeBySlug(me.college);
   // The store's full post list, resolved for cards — includes posts this
@@ -167,6 +243,33 @@ export function ProfileScreen() {
             <Link href="/sign-in" className="joinButton">
               Sign in
             </Link>
+          </div>
+        )}
+        {confirmReset ? (
+          <div className="settingsRow">
+            <span>Clear this browser&apos;s posts, replies, likes and saves?</span>
+            <span className="resetActions">
+              <button
+                className="ghostButton"
+                onClick={() => {
+                  resetPersistedSocial();
+                  setConfirmReset(false);
+                  pushToast("Demo data cleared — back to the seed feed.");
+                }}
+              >
+                Reset
+              </button>
+              <button className="ghostButton" onClick={() => setConfirmReset(false)}>
+                Keep
+              </button>
+            </span>
+          </div>
+        ) : (
+          <div className="settingsRow">
+            <span>Everything you post here stays in this browser.</span>
+            <button className="resetDemo" onClick={() => setConfirmReset(true)}>
+              Reset demo data
+            </button>
           </div>
         )}
       </div>

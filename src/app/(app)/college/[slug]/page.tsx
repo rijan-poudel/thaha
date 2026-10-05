@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PostItem } from "@/components/social/post";
-import { CollegeBriefing, CollegeHero } from "@/components/social/screens";
+import { CollegeBriefing, CollegeHero, CollegePosts } from "@/components/social/screens";
 import {
   collegeBriefing,
   collegeBySlug,
@@ -27,31 +26,22 @@ export default async function CollegePage({
   const college = collegeBySlug(slug);
   if (!college) notFound();
 
-  const posts = postsForCollege(slug);
+  // The briefing digests the seed catalog server-side; the post list is a
+  // client section so posts composed in this browser join the conversation.
+  const seedPosts = postsForCollege(slug);
   const briefing = collegeBriefing(slug);
 
   return (
     <section className="feedSurface">
       <div className="padTop">
-        <CollegeHero college={college} postCount={posts.length} />
+        <CollegeHero college={college} postCount={seedPosts.length} />
       </div>
       <CollegeBriefing
         items={briefing}
-        total={posts.length}
+        total={seedPosts.length}
         collegeSlug={slug}
       />
-      {posts.length === 0 ? (
-        <div className="emptyState">
-          <strong>Nothing from this campus yet</strong>
-          <span>Be the first to review it — the juniors are waiting.</span>
-        </div>
-      ) : (
-        <div className="postsList flush">
-          {posts.map((post) => (
-            <PostItem key={post.id} post={post} />
-          ))}
-        </div>
-      )}
+      <CollegePosts slug={slug} seedPosts={seedPosts} />
     </section>
   );
 }
