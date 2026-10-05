@@ -91,6 +91,7 @@ function SideItem({
   rail,
   onClick,
   href,
+  shortcut,
 }: {
   active?: boolean;
   label: string;
@@ -98,11 +99,15 @@ function SideItem({
   rail: boolean;
   onClick?: () => void;
   href?: string;
+  /** Keyboard shortcut shown in the rail tooltip, e.g. "/". */
+  shortcut?: string;
 }) {
   const className = `sideItem${active ? " active" : ""}`;
   // Rail mode is icon-only, so the label rides in an ink tooltip that
   // springs out of the glyph (aria-label still carries it for readers).
-  const hint = rail ? { "aria-label": label, "data-tip": label } : {};
+  // The keyboard shortcut rides along — discoverability without chrome.
+  const tip = shortcut ? `${label} — ${shortcut}` : label;
+  const hint = rail ? { "aria-label": label, "data-tip": tip } : {};
   // Only glyphs that read well solid (house, heart, person) fill when the
   // row is active — Search and New post stay outlined, like the real app.
   const fillsGlyph =
@@ -259,10 +264,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     scrollToPanel(type);
   }, [panels, scrollToPanel]);
 
-  // "/" opens (or focuses) the search panel from anywhere — the shortcut the
-  // old home and explore search bars carried, now for the whole shell.
+  // Keyboard first: "/" opens (or refocuses) search, "n" opens the
+  // composer. Guarded against typing contexts and browser chords — plain
+  // keys only, and never while the user is already in a field.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       const typing =
         target &&
@@ -270,14 +277,22 @@ export function AppShell({ children }: { children: ReactNode }) {
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
           target.isContentEditable);
-      if (event.key === "/" && !typing) {
+      if (typing) return;
+      if (event.key === "/") {
         event.preventDefault();
-        openPanel("search");
+        const input = viewportRef.current?.querySelector<HTMLInputElement>(
+          '[data-panel="search"] input',
+        );
+        if (input) input.focus({ preventScroll: true });
+        else openPanel("search");
+      } else if (event.key === "n") {
+        event.preventDefault();
+        openCompose();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openPanel]);
+  }, [openPanel, openCompose]);
 
   const goHome = useCallback(() => {
     if (pathname === "/") scrollToPanel("anchor");
@@ -330,6 +345,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             icon={<Plus size={24} />}
             rail={rail}
             onClick={() => openCompose()}
+            shortcut="n"
           />
           <SideItem
             active={panels.includes("search")}
@@ -337,6 +353,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             icon={<Search size={24} />}
             rail={rail}
             onClick={() => openPanel("search")}
+            shortcut="/"
           />
           <SideItem
             active={panels.includes("activity")}
