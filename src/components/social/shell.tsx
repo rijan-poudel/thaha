@@ -170,10 +170,10 @@ function ExtraPanel({
       data-panel={type}
       aria-label={`${label} panel`}
       layout
-      initial={{ opacity: 0, x: 48 }}
+      initial={{ opacity: 0, x: 32 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 48, transition: { duration: 0.16, ease: "easeIn" } }}
-      transition={{ type: "spring", stiffness: 320, damping: 34 }}
+      exit={{ opacity: 0, x: 32, transition: { duration: 0.15, ease: "easeIn" } }}
+      transition={{ type: "spring", stiffness: 380, damping: 36 }}
     >
       {type === "search" ? (
         // The search panel carries the input in its header, like the real app.

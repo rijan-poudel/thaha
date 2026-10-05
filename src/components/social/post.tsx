@@ -191,7 +191,7 @@ export function PostItem({ post, index = 0 }: { post: FeedPost; index?: number }
   return (
     <article
       className="post"
-      style={{ animationDelay: `${Math.min(index * 35, 280)}ms` }}
+      style={{ animationDelay: `${Math.min(index * 30, 180)}ms` }}
     >
       <div className="postGrid">
         <PostAvatar post={post} />

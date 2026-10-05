@@ -28,7 +28,11 @@ import { useSocial } from "./store";
 export const SPRING = { type: "spring", stiffness: 420, damping: 32 } as const;
 
 /** A soft entrance for things that fade-and-rise into the page. */
-export const RISE = { duration: 0.28, ease: [0.22, 1, 0.36, 1] } as const;
+export const RISE = { duration: 0.24, ease: [0.22, 1, 0.36, 1] } as const;
+
+/** Exits move away faster than entrances arrive — things should leave
+ * before they start to drag (same curve family as --ease-out, reversed). */
+export const EXIT = { duration: 0.15, ease: [0.4, 0, 1, 1] } as const;
 
 /**
  * A count that is ALWAYS exact: plain React text, committed without a
@@ -175,7 +179,7 @@ export function ToastStack() {
             className="toast"
             initial={{ opacity: 0, y: 14, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+            exit={{ opacity: 0, y: 8, scale: 0.96, transition: EXIT }}
             transition={SPRING}
           >
             <Check size={14} strokeWidth={3} />

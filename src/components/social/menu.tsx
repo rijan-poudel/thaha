@@ -54,6 +54,7 @@ export function PanelMenu({
             className="moreMenu"
             role="menu"
             aria-label={`${label} panel options`}
+            style={{ transformOrigin: "top right" }}
             initial={{ opacity: 0, scale: 0.92, y: -4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -4, transition: { duration: 0.1, ease: "easeIn" } }}

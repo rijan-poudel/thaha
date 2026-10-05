@@ -84,6 +84,12 @@
      quietly (the slide). framer-motion uses the same feel in JS. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* One duration scale for the whole app (Emil Kowalski's discipline:
+     few durations, always the same feel). fast = hovers and color
+     ticks, base = entrances and sheet fills, slow = structural moves. */
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-slow: 300ms;
   color-scheme: light;
 }
 
@@ -118,7 +124,7 @@ body {
   font-size: var(--text-body);
   -webkit-font-smoothing: antialiased;
   /* The theme swap settles instead of snapping (reduced motion kills it). */
-  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
+  transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out);
 }
 button, input, textarea, select { font: inherit; }
 button { border: 0; background: transparent; padding: 0; color: inherit; cursor: pointer; }
@@ -159,7 +165,7 @@ h1, h2, h3, p { margin: 0; }
   display: flex; flex-direction: column;
   background: var(--canvas);
   border-right: 1px solid var(--line);
-  transition: width 0.3s var(--ease-out);
+  transition: width var(--motion-slow) var(--ease-out);
 }
 .sidebar:not(.rail) { width: 264px; }
 
@@ -172,7 +178,7 @@ h1, h2, h3, p { margin: 0; }
 .sideBottom [aria-label^="Switch to"] {
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.18s var(--ease-out), visibility 0.18s;
+  transition: opacity var(--motion-fast) var(--ease-out), visibility var(--motion-fast);
 }
 .sideTop:hover [aria-label^="Switch to"],
 .sideTop:focus-within [aria-label^="Switch to"],
@@ -190,7 +196,7 @@ h1, h2, h3, p { margin: 0; }
   }
 }
 .sideBrand { display: inline-flex; align-items: center; min-height: 44px; }
-.brandGlyph { font-size: 26px; font-weight: 600; line-height: 1; color: var(--text); display: inline-block; transition: transform 0.3s var(--ease-spring); }
+.brandGlyph { font-size: 26px; font-weight: 600; line-height: 1; color: var(--text); display: inline-block; transition: transform var(--motion-slow) var(--ease-spring); }
 .sideBrand:hover .brandGlyph { transform: rotate(-6deg) scale(1.1); }
 .wordmark { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; color: var(--text); }
 .wordmark span { color: var(--blue); font-weight: 500; }
@@ -206,12 +212,12 @@ h1, h2, h3, p { margin: 0; }
   display: flex; align-items: center; gap: 14px;
   height: 44px; padding: 0 12px; border-radius: 10px;
   color: var(--text); font-size: 15px;
-  transition: background 0.15s ease, transform 0.12s ease;
+  transition: background var(--motion-fast) ease, transform 0.12s ease;
 }
 .sideItem:hover { background: var(--well); }
 .sideItem:active { transform: scale(0.97); }
 .sideItem.active { background: var(--well); font-weight: 600; }
-.sideItem svg { flex: 0 0 auto; transition: transform 0.18s var(--ease-out); }
+.sideItem svg { flex: 0 0 auto; transition: transform var(--motion-fast) var(--ease-out); }
 /* The glyph leans forward a touch when the row wakes up. */
 .sideItem:hover svg { transform: translateX(1.5px); }
 .sidebar.rail .sideItem { width: 52px; height: 52px; justify-content: center; padding: 0; }
@@ -297,12 +303,12 @@ h1, h2, h3, p { margin: 0; }
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-cards);
-  transition: background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+  transition: background-color var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out);
 }
 
 /* Per-route content entrance — a remount (keyed by pathname) replays it.
    CSS, not framer: pages must be visible even if JS frames stall. */
-.pageFade { animation: pageFadeIn 0.24s var(--ease-out) backwards; }
+.pageFade { animation: pageFadeIn var(--motion-base) var(--ease-out) backwards; }
 @keyframes pageFadeIn { from { opacity: 0; transform: translateY(8px); } }
 
 .searchHeader { justify-content: flex-start; gap: 10px; }
@@ -342,11 +348,11 @@ h1, h2, h3, p { margin: 0; }
   width: 56px; height: 56px; border-radius: 16px;
   display: grid; place-items: center;
   background: var(--card); border: 1px solid var(--line); color: var(--text);
-  transition: background 0.15s;
+  transition: background var(--motion-fast);
 }
 .fab:hover { background: var(--well); }
 
-.iconButton { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 999px; color: var(--text); transition: background 0.15s, transform 0.15s; }
+.iconButton { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 999px; color: var(--text); transition: background var(--motion-fast), transform var(--motion-fast); }
 .iconButton:hover { background: var(--well); }
 .iconButton:active { transform: scale(0.94); }
 .avatar { width: 40px; height: 40px; border-radius: 999px; object-fit: cover; flex: 0 0 auto; background: var(--well); }
@@ -368,7 +374,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
   display: flex; align-items: center; gap: 12px; width: 100%;
   text-align: left; padding: 14px 16px;
   border-bottom: 1px solid var(--line);
-  transition: background 0.15s;
+  transition: background var(--motion-fast);
 }
 .composerStrip:hover { background: var(--well); }
 .composerPlaceholder { flex: 1; min-width: 0; color: var(--muted); font-size: var(--text-body); }
@@ -377,13 +383,13 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
   border: 1px solid var(--signal); color: var(--signal);
   font-weight: 600; font-size: var(--text-body-sm);
   padding: 8px 16px; border-radius: 999px; flex: 0 0 auto;
-  transition: color 0.18s var(--ease-out);
+  transition: color var(--motion-fast) var(--ease-out);
 }
 .stripPostPill::before {
   content: ""; position: absolute; inset: -1px; z-index: -1;
   background: var(--signal); border-radius: inherit;
   transform: scaleY(0); transform-origin: bottom;
-  transition: transform 0.22s var(--ease-out);
+  transition: transform var(--motion-base) var(--ease-out);
 }
 .composerStrip:hover .stripPostPill { color: var(--color-paper); }
 .composerStrip:hover .stripPostPill::before { transform: scaleY(1); }
@@ -393,7 +399,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
   flex: 1; text-align: center; position: relative;
   padding: 14px 0 12px;
   color: var(--text-2); font-size: var(--text-body); font-weight: 400;
-  transition: color 0.15s;
+  transition: color var(--motion-fast);
 }
 .feedTabs > button:hover { color: var(--text); }
 .feedTabs > button.selected { color: var(--text); font-weight: 600; }
@@ -420,7 +426,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
   border: 1px solid var(--line); color: var(--text-2); background: var(--card);
   border-radius: 999px; padding: 5px 12px; font-size: var(--text-body-sm);
   white-space: nowrap; flex: 0 0 auto;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  transition: color var(--motion-fast), border-color var(--motion-fast), background var(--motion-fast);
 }
 .chipToggle:hover { background: var(--well); color: var(--text); }
 .chipToggle.on { border-color: var(--blue); color: var(--blue); font-weight: 600; }
@@ -462,7 +468,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 /* Posts rise in via CSS (see post.tsx) — no JS frames gate visibility.
    The separator starts at the text column, not the card edge — a full-width
    line reads as a wall; an inset one reads as a list. */
-.post { position: relative; padding: 14px 16px; animation: postIn 0.32s var(--ease-out) backwards; }
+.post { position: relative; padding: 14px 16px; animation: postIn var(--motion-base) var(--ease-out) backwards; }
 .post::after { content: ""; position: absolute; left: 60px; right: 0; bottom: 0; height: 1px; background: var(--hairline); }
 .post:last-child::after { display: none; }
 @keyframes postIn { from { opacity: 0; transform: translateY(10px); } }
@@ -484,7 +490,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
   background-image: linear-gradient(currentColor, currentColor);
   background-size: 0% 1px; background-repeat: no-repeat;
   background-position: 0 100%;
-  transition: background-size 0.28s var(--ease-out);
+  transition: background-size var(--motion-slow) var(--ease-out);
 }
 .postText { background-position: 0 calc(100% - 5px); }
 .postText:hover, .briefingThread:hover, .textLink:hover, .eventLink:hover { background-size: 100% 1px; }
@@ -493,7 +499,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .unverified { color: var(--text-2); font-size: var(--text-caption); border: 1px dashed var(--line); border-radius: 999px; padding: 2px 8px; }
 
 .actions { display: flex; align-items: center; gap: 18px; padding-top: 6px; }
-.action { color: var(--text); display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-body-sm); min-height: 40px; transition: color 0.15s, transform 0.1s; }
+.action { color: var(--text); display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-body-sm); min-height: 40px; transition: color var(--motion-fast), transform 0.1s; }
 .action:hover { color: var(--blue); }
 .action:active { transform: scale(0.94); }
 .action.liked, .action.liked:hover { color: var(--like); }
@@ -538,7 +544,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
   border: 1px solid var(--signal); border-radius: 999px;
   font-size: var(--text-body-sm); font-weight: 600; color: var(--signal);
   background: var(--card); white-space: nowrap;
-  transition: color 0.18s var(--ease-out), transform 0.15s var(--ease-spring);
+  transition: color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-spring);
 }
 .joinButton { padding: 7px 14px; }
 .goingButton { padding: 5px 12px; }
@@ -548,7 +554,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
   content: ""; position: absolute; inset: -1px; z-index: -1;
   background: var(--signal); border-radius: inherit;
   transform: scaleY(0); transform-origin: bottom;
-  transition: transform 0.22s var(--ease-out);
+  transition: transform var(--motion-base) var(--ease-out);
 }
 .joinButton:hover, .joinButton:focus-visible, .goingButton:hover, .goingButton:focus-visible,
 .pillButton:hover, .pillButton:focus-visible, .ghostButton:hover, .ghostButton:focus-visible {
@@ -573,7 +579,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
   display: flex; align-items: center; gap: 10px;
   background: var(--well); border-radius: 999px;
   height: 42px; padding: 0 16px; color: var(--muted);
-  transition: background 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  transition: background var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out);
 }
 .searchPill:focus-within { background: var(--card); box-shadow: 0 0 0 1.5px var(--charcoal); }
 .searchPill input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--text); font-size: var(--text-body); }
@@ -581,17 +587,17 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .searchPill button { display: grid; place-items: center; color: var(--muted); min-width: 24px; min-height: 24px; border-radius: 999px; }
 .searchPill button:hover { color: var(--text); }
 .collegeSuggestion { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
-.collegeLogo { width: 38px; height: 38px; border-radius: var(--radius-media); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: 0 0 auto; transition: transform 0.28s var(--ease-spring); }
+.collegeLogo { width: 38px; height: 38px; border-radius: var(--radius-media); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: 0 0 auto; transition: transform var(--motion-slow) var(--ease-spring); }
 .collegeSuggestion:hover .collegeLogo { transform: scale(1.07) rotate(-2deg); }
 .collegeCopy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .collegeCopy strong { font-weight: 600; font-size: var(--text-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .collegeCopy span { color: var(--muted); font-size: var(--text-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .collegeCopy:hover strong { text-decoration: underline; text-underline-offset: 3px; }
-.trendItem { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 8px 6px; border-radius: var(--radius-media); transition: background 0.15s, transform 0.2s var(--ease-out); }
+.trendItem { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 8px 6px; border-radius: var(--radius-media); transition: background var(--motion-fast), transform var(--motion-base) var(--ease-out); }
 .trendItem:hover { background: var(--well); transform: translateX(2px); }
 /* Editorial rank, not a hashtag — a quiet zero-padded numeral, tabular so
    the column reads as a chart axis. */
-.trendNumber { font-size: 11px; font-weight: 600; color: var(--muted); width: 20px; text-align: left; flex: 0 0 auto; font-variant-numeric: tabular-nums; letter-spacing: 0.05em; padding-top: 4px; transition: color 0.15s; }
+.trendNumber { font-size: 11px; font-weight: 600; color: var(--muted); width: 20px; text-align: left; flex: 0 0 auto; font-variant-numeric: tabular-nums; letter-spacing: 0.05em; padding-top: 4px; transition: color var(--motion-fast); }
 .trendItem:hover .trendNumber { color: var(--text); }
 .trendTag { font-weight: 600; }
 .trendMeta { color: var(--muted); font-size: var(--text-body-sm); margin-top: 1px; }
@@ -630,13 +636,13 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .profileBio { margin-top: 5px; font-size: var(--text-body-sm); line-height: 1.4; color: var(--text-2); max-width: 520px; }
 .settingsRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
 .settingsRow > span { color: var(--text-2); font-size: var(--text-body-sm); }
-.resetDemo { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; background: none; border: 0; padding: 4px 2px; cursor: pointer; text-decoration: underline transparent; text-underline-offset: 3px; transition: text-decoration-color 0.15s ease, color 0.15s ease; }
+.resetDemo { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; background: none; border: 0; padding: 4px 2px; cursor: pointer; text-decoration: underline transparent; text-underline-offset: 3px; transition: text-decoration-color var(--motion-fast) ease, color var(--motion-fast) ease; }
 .resetDemo:hover { color: var(--text); text-decoration-color: var(--text-2); }
 .resetActions { display: inline-flex; gap: 8px; }
 
 /* Activity — a receipt of what this browser actually did: whitespace-
    separated rows with a wash on hover, quiet right-aligned meta. */
-.activityRow { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 10px 20px; border-radius: var(--radius-media); color: inherit; transition: background 0.15s ease; }
+.activityRow { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 10px 20px; border-radius: var(--radius-media); color: inherit; transition: background var(--motion-fast) ease; }
 .activityRow:hover { background: var(--well); }
 .activityMain { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: var(--text-body-sm); line-height: 1.45; color: var(--text); }
 .activityMain strong { font-weight: 600; }
@@ -648,7 +654,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 /* Events — a schedule is scanned, not savored: tight rows, small date
    column, the Going action compact. */
 .monthHead { color: var(--muted); font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 0 2px; }
-.eventRow { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; scroll-margin-top: 24px; transition: background 0.15s; }
+.eventRow { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; scroll-margin-top: 24px; transition: background var(--motion-fast); }
 .eventRow::after { content: ""; position: absolute; left: 54px; right: 0; bottom: 0; height: 1px; background: var(--hairline); }
 .eventRow:last-child::after { display: none; }
 .eventRow:hover { background: var(--well); }
@@ -656,7 +662,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .eventRow:target { background: var(--well); }
 .eventDate { border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding-right: 8px; }
 .eventDate span { font-size: 9px; letter-spacing: 0.08em; color: var(--muted); }
-.eventDate strong { font-size: 17px; line-height: 1.2; transition: transform 0.25s var(--ease-spring); display: inline-block; }
+.eventDate strong { font-size: 17px; line-height: 1.2; transition: transform var(--motion-base) var(--ease-spring); display: inline-block; }
 .eventRow:hover .eventDate strong { transform: scale(1.1); }
 .eventRowTitle { font-weight: 600; }
 .eventRowMeta { color: var(--muted); font-size: var(--text-body-sm); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -680,7 +686,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .composerFields { min-width: 0; }
 .composerIdentity { font-size: 14px; font-weight: 600; margin: 2px 0 12px; }
 .composerIdentity span { color: var(--muted); font-weight: 400; }
-.composerFields textarea { width: 100%; border: 0; outline: 0; resize: vertical; background: transparent; font-size: var(--text-body); line-height: 1.4; min-height: 150px; color: var(--text); background-image: linear-gradient(var(--text), var(--text)); background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 calc(100% - 2px); transition: background-size 0.3s var(--ease-out); }
+.composerFields textarea { width: 100%; border: 0; outline: 0; resize: vertical; background: transparent; font-size: var(--text-body); line-height: 1.4; min-height: 150px; color: var(--text); background-image: linear-gradient(var(--text), var(--text)); background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 calc(100% - 2px); transition: background-size var(--motion-slow) var(--ease-out); }
 .composerFields textarea:focus { background-size: 100% 1px; }
 .composerFields textarea::placeholder { color: var(--muted); }
 /* Footer owns the config too: selects, anon toggle, then counter and
@@ -688,31 +694,31 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .composerFooter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--line); }
 .composerFooter .charCounter { margin-left: auto; }
 .charCounter { color: var(--muted); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
-.charCounter.limit { color: var(--text); font-weight: 700; animation: nudge 0.25s ease-in-out; }
+.charCounter.limit { color: var(--text); font-weight: 700; animation: nudge var(--motion-base) ease-in-out; }
 @keyframes nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }
 .postButton {
   position: relative; overflow: hidden; isolation: isolate;
   border: 1px solid var(--signal); border-radius: 999px; background: var(--card);
   color: var(--signal); padding: 8px 16px; font-weight: 600; font-size: var(--text-body-sm);
-  transition: color 0.18s var(--ease-out), opacity 0.15s, transform 0.15s var(--ease-spring);
+  transition: color var(--motion-fast) var(--ease-out), opacity var(--motion-fast), transform var(--motion-fast) var(--ease-spring);
 }
 .postButton::before {
   content: ""; position: absolute; inset: -1px; z-index: -1;
   background: var(--signal); border-radius: inherit;
   transform: scaleY(0); transform-origin: bottom;
-  transition: transform 0.22s var(--ease-out);
+  transition: transform var(--motion-base) var(--ease-out);
 }
 .postButton:hover:not(:disabled) { color: var(--color-paper); }
 .postButton:hover:not(:disabled)::before { transform: scaleY(1); }
 .postButton:active:not(:disabled) { transform: scale(0.95); }
 /* Waking up as the draft becomes postable — one little pop. */
 @keyframes popIn { 0% { transform: scale(0.9); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
-.postButton:not(:disabled) { animation: popIn 0.32s var(--ease-spring); }
+.postButton:not(:disabled) { animation: popIn var(--motion-base) var(--ease-spring); }
 .postButton:disabled { opacity: 0.4; }
 .composerMetaRow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .miniSelect { appearance: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 22px 6px 12px; font-size: var(--text-body-sm); color: var(--text-2); outline: none; max-width: 150px; }
 .miniSelect:hover { border-color: var(--color-charcoal); }
-.anonToggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-caption); color: var(--text-2); cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; transition: color 0.15s, border-color 0.15s; }
+.anonToggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-caption); color: var(--text-2); cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; transition: color var(--motion-fast), border-color var(--motion-fast); }
 .anonToggle:hover { color: var(--text); }
 .anonToggle.on { color: var(--blue); border-color: var(--blue); }
 .anonNote { margin: 0 0 10px; color: var(--muted); font-size: var(--text-caption); line-height: 1.4; }
@@ -772,7 +778,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
   padding: 6px 10px; border-radius: 8px; white-space: nowrap;
   opacity: 0; pointer-events: none; z-index: 90;
   box-shadow: var(--shadow-pop);
-  transition: opacity 0.12s ease, transform 0.18s var(--ease-spring);
+  transition: opacity 0.12s ease, transform var(--motion-fast) var(--ease-spring);
 }
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translateY(-50%) scale(1); }
 [data-tip].tipLeft::after { left: auto; right: calc(100% + 12px); transform-origin: right center; }
@@ -823,14 +829,14 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .authTitle { font-size: 20px; line-height: 1.4; font-weight: 700; letter-spacing: -0.01em; text-align: center; margin: 0 0 6px; }
 .authSub { color: var(--text-2); text-align: center; font-size: 14px; line-height: 1.4; margin: 0 0 18px; }
 .fieldLabel { display: block; color: var(--muted); font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin: 14px 0 6px; }
-.inputField { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: var(--radius-media); padding: 0 13px; outline: none; background: var(--card); color: var(--text); transition: border-color 0.15s, box-shadow 0.25s var(--ease-out); }
+.inputField { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: var(--radius-media); padding: 0 13px; outline: none; background: var(--card); color: var(--text); transition: border-color var(--motion-fast), box-shadow var(--motion-base) var(--ease-out); }
 .inputField::placeholder { color: var(--muted); }
 .inputField:focus { border-color: var(--color-charcoal); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06); }
 textarea.inputField { height: auto; min-height: 96px; padding: 11px 13px; resize: vertical; }
 .formNotice { border-radius: var(--radius-media); padding: 10px 12px; font-size: var(--text-body-sm); line-height: 1.4; margin-bottom: 4px; }
 .formNotice.error { color: var(--text); font-weight: 600; background: var(--well); border: 1px solid var(--line); }
 .formNotice.notice { color: var(--text-2); background: var(--well); border: 1px solid var(--line); }
-.primaryButton { width: 100%; height: 44px; margin-top: 18px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font-weight: 600; font-size: var(--text-body-sm); transition: opacity 0.15s, transform 0.15s var(--ease-spring); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.primaryButton { width: 100%; height: 44px; margin-top: 18px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font-weight: 600; font-size: var(--text-body-sm); transition: opacity var(--motion-fast), transform var(--motion-fast) var(--ease-spring); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .primaryButton:hover { opacity: 0.85; }
 .primaryButton:active:not(:disabled) { transform: scale(0.98); }
 .primaryButton:disabled { opacity: 0.35; }
@@ -846,13 +852,13 @@ textarea.inputField { height: auto; min-height: 96px; padding: 11px 13px; resize
 .textLink { color: var(--blue); }
 
 /* The one filled button in the system — the black Log in pill. */
-.loginButton { background: var(--color-ink); color: var(--color-paper); border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: var(--text-body-sm); text-decoration: none; display: inline-block; transition: opacity 0.15s, transform 0.15s var(--ease-spring); }
+.loginButton { background: var(--color-ink); color: var(--color-paper); border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: var(--text-body-sm); text-decoration: none; display: inline-block; transition: opacity var(--motion-fast), transform var(--motion-fast) var(--ease-spring); }
 .loginButton:hover { opacity: 0.85; }
 .loginButton:active { transform: scale(0.96); }
 .brandMark { letter-spacing: -0.02em; font-weight: 700; font-size: 15px; white-space: nowrap; color: var(--text); }
 .brandMark span { color: var(--blue); font-weight: 500; }
 
-.skipLink { position: fixed; top: -52px; left: 16px; z-index: 200; background: var(--color-ink); color: var(--color-paper); padding: 8px 14px; border-radius: 999px; font-size: 13px; text-decoration: none; transition: top 0.2s; }
+.skipLink { position: fixed; top: -52px; left: 16px; z-index: 200; background: var(--color-ink); color: var(--color-paper); padding: 8px 14px; border-radius: 999px; font-size: 13px; text-decoration: none; transition: top var(--motion-base); }
 .skipLink:focus { top: 12px; }
 
 .mobileHeader, .mobileNav { display: none; }
