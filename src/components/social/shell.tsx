@@ -48,7 +48,7 @@ import { ME, collegeBySlug, studentByUsername } from "@/lib/social/data";
 
 function titleForPathname(pathname: string): string {
   if (pathname === "/") return "For you";
-  if (pathname === "/explore") return "Explore";
+  if (pathname === "/explore") return "Search";
   if (pathname === "/colleges") return "Colleges";
   if (pathname === "/events") return "Events";
   if (pathname === "/notifications") return "Activity";
@@ -281,10 +281,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       if (event.key === "/") {
         event.preventDefault();
         const input = viewportRef.current?.querySelector<HTMLInputElement>(
-          '[data-panel="search"] input',
+          "[data-search-input]",
         );
         if (input) input.focus({ preventScroll: true });
-        else openPanel("search");
+        else router.push("/explore");
       } else if (event.key === "n") {
         event.preventDefault();
         openCompose();
@@ -292,7 +292,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openPanel, openCompose]);
+  }, [openCompose, router]);
 
   const goHome = useCallback(() => {
     if (pathname === "/") scrollToPanel("anchor");
@@ -348,26 +348,26 @@ export function AppShell({ children }: { children: ReactNode }) {
             shortcut="n"
           />
           <SideItem
-            active={panels.includes("search")}
+            active={pathname.startsWith("/explore")}
             label="Search"
             icon={<Search size={24} />}
             rail={rail}
-            onClick={() => openPanel("search")}
+            href="/explore"
             shortcut="/"
           />
           <SideItem
-            active={panels.includes("activity")}
+            active={pathname.startsWith("/notifications")}
             label="Activity"
             icon={<Heart size={24} />}
             rail={rail}
-            onClick={() => openPanel("activity")}
+            href="/notifications"
           />
           <SideItem
-            active={panels.includes("profile")}
+            active={pathname === "/profile" || pathname.startsWith("/u/")}
             label="Profile"
             icon={<UserRound size={24} />}
             rail={rail}
-            onClick={() => openPanel("profile")}
+            href="/profile"
           />
 
           {!rail && (

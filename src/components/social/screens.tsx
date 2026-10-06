@@ -270,6 +270,7 @@ export function ExploreScreen() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search colleges, people, reviews"
             aria-label="Search colleges, people, reviews"
+            data-search-input=""
             autoFocus
           />
           <AnimatePresence initial={false}>
