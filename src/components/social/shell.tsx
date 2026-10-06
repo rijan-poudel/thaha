@@ -127,7 +127,12 @@ function SideItem({
   );
   if (href) {
     return (
-      <Link href={href} className={className} {...hint}>
+      <Link
+        href={href}
+        className={className}
+        aria-current={active ? "page" : undefined}
+        {...hint}
+      >
         {content}
       </Link>
     );
