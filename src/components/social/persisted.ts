@@ -190,6 +190,20 @@ export function resetPersistedSocial(): void {
   window.dispatchEvent(new Event(`thaha:${KEY}`));
 }
 
+/** Remove one composed post — and everything that only existed relative
+ * to it: its replies and its interaction refs. Seed posts can't match
+ * (their ids don't carry the up prefix), so seed content is untouchable. */
+export function deletePersistedPost(id: string): void {
+  updatePersistedSocial((prev) => ({
+    ...prev,
+    posts: prev.posts.filter((post) => `up${post.at}` !== id),
+    replies: prev.replies.filter((reply) => reply.postId !== id),
+    likedPosts: prev.likedPosts.filter((liked) => liked !== id),
+    savedPosts: prev.savedPosts.filter((saved) => saved !== id),
+    reposted: prev.reposted.filter((reposted) => reposted !== id),
+  }));
+}
+
 /** Toggle an id inside one of the blob's string arrays. */
 export function toggleInPersisted(
   field:

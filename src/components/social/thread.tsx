@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Heart, MessageCircle, Repeat2, Send, X } from "lucide-react";
+import { ArrowLeft, Check, Heart, MessageCircle, Repeat2, Send, X } from "lucide-react";
 import { CountUp, LikeWrap, RISE, SPRING } from "./motion";
 import { PersonAvatar } from "./avatar";
 import { useSocial } from "./store";
@@ -203,6 +204,32 @@ function ThreadModal({
         </motion.div>
       </motion.div>
     </AnimatePresence>
+  );
+}
+
+/**
+ * Hard-loaded /post/[id] when the server's seed doesn't know the id — the
+ * post was composed in this browser (or has been deleted since). The page
+ * chrome matches the seed thread page: back link, then the thread, or a
+ * gentle empty state instead of a 404.
+ */
+export function StoreThreadPage({ id }: { id: string }) {
+  const { posts } = useSocial();
+  const post = posts.find((p) => p.id === id);
+  return (
+    <section className="threadPage">
+      <Link href="/" className="threadBack">
+        <ArrowLeft size={15} /> Back to the feed
+      </Link>
+      {post ? (
+        <ThreadView post={resolvePost(post)} />
+      ) : (
+        <div className="threadEmpty" style={{ margin: "28px 20px" }}>
+          <strong>This thread isn&apos;t here</strong>
+          <span>It may have been deleted, or it lived in another browser.</span>
+        </div>
+      )}
+    </section>
   );
 }
 

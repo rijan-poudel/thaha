@@ -16,10 +16,12 @@ import {
   Repeat2,
   Send,
   Share2,
+  Trash2,
 } from "lucide-react";
 import { CountUp, LikeWrap, SPRING } from "./motion";
 import { PersonAvatar } from "./avatar";
 import { useSocial } from "./store";
+import { ME } from "@/lib/social/data";
 import type { FeedPost } from "@/lib/social/data";
 import Link from "next/link";
 
@@ -114,10 +116,12 @@ export function PostItem({ post, index = 0 }: { post: FeedPost; index?: number }
     toggleRepost,
     toggleSave,
     markReported,
+    deletePost,
     pushToast,
   } = useSocial();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -133,10 +137,14 @@ export function PostItem({ post, index = 0 }: { post: FeedPost; index?: number }
     const onPointerDown = (event: PointerEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
+        setConfirmingDelete(false);
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setConfirmingDelete(false);
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -183,6 +191,17 @@ export function PostItem({ post, index = 0 }: { post: FeedPost; index?: number }
     setMenuOpen(false);
     markReported(post.id);
     flashMessage("Reported — moderators will take a look");
+  };
+
+  // Only posts composed in this browser can be deleted (seed content is
+  // the catalog, not the user's). Two-step inside the menu: the first
+  // click asks, the second does it.
+  const deletable = post.id.startsWith("up") && post.handle === ME;
+  const onDelete = () => {
+    setMenuOpen(false);
+    setConfirmingDelete(false);
+    deletePost(post.id);
+    flashMessage("Post deleted");
   };
 
   // Entrance is a CSS animation, not framer: content must never depend on
@@ -239,6 +258,22 @@ export function PostItem({ post, index = 0 }: { post: FeedPost; index?: number }
                       {reported ? <Check size={16} /> : <Flag size={16} />}
                       {reported ? "Reported" : "Report post"}
                     </button>
+                    {deletable && (
+                      confirmingDelete ? (
+                        <>
+                          <button role="menuitem" onClick={onDelete}>
+                            <Trash2 size={16} /> Really delete
+                          </button>
+                          <button role="menuitem" onClick={() => setConfirmingDelete(false)}>
+                            Keep it
+                          </button>
+                        </>
+                      ) : (
+                        <button role="menuitem" onClick={() => setConfirmingDelete(true)}>
+                          <Trash2 size={16} /> Delete post
+                        </button>
+                      )
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>

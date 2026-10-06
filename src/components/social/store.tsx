@@ -19,6 +19,7 @@ import {
   type Reply,
 } from "@/lib/social/data";
 import {
+  deletePersistedPost,
   storedToPost,
   storedToReply,
   toggleInPersisted,
@@ -82,6 +83,7 @@ interface SocialStore {
   toggleRepost: (id: string) => void;
   toggleInterested: (id: string) => void;
   markReported: (id: string) => void;
+  deletePost: (id: string) => void;
   setActiveTag: (tag: string | null) => void;
   addReply: (postId: string, content: string, parent?: string) => void;
   openCompose: (college?: string | null) => void;
@@ -180,6 +182,10 @@ export function SocialProvider({
       ),
     [],
   );
+  const deletePost = useCallback(
+    (id: string) => deletePersistedPost(id),
+    [],
+  );
 
   const setActiveTagSafe = useCallback((tag: string | null) => {
     setActiveTag((prev) => (prev === tag ? null : tag));
@@ -263,6 +269,7 @@ export function SocialProvider({
       toggleRepost,
       toggleInterested,
       markReported,
+      deletePost,
       setActiveTag: setActiveTagSafe,
       addReply,
       openCompose,
@@ -293,6 +300,7 @@ export function SocialProvider({
       toggleRepost,
       toggleInterested,
       markReported,
+      deletePost,
       setActiveTagSafe,
       addReply,
       openCompose,
