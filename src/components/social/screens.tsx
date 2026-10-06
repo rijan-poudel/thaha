@@ -8,6 +8,13 @@ import { Check, Search, X } from "lucide-react";
 import { CountUp, SPRING } from "./motion";
 import { PersonAvatar } from "./avatar";
 import { useSocial } from "./store";
+import {
+  clearSearches,
+  rememberSearch,
+  removeSearch,
+  useRecentSearches,
+} from "./search-history";
+import { Clock } from "lucide-react";
 import { PostItem } from "./post";
 import {
   COLLEGES,
@@ -255,6 +262,38 @@ export function SearchResultsList({
   );
 }
 
+/** Recent searches — committed queries (Enter), newest first. Picking one
+ * refills the field; the × forgets a single entry. */
+export function RecentSearches({ onPick }: { onPick: (query: string) => void }) {
+  const recent = useRecentSearches();
+  if (recent.length === 0) return null;
+  return (
+    <div className="exploreSection">
+      <div className="exploreTitleRow">
+        <div className="exploreTitle">Recent</div>
+        <button className="recentClear" onClick={clearSearches}>
+          Clear
+        </button>
+      </div>
+      {recent.map((query) => (
+        <div key={query} className="recentRow">
+          <button className="recentText" onClick={() => onPick(query)}>
+            <Clock size={14} aria-hidden="true" />
+            <span>{query}</span>
+          </button>
+          <button
+            className="recentRemove"
+            aria-label={`Remove ${query} from recent searches`}
+            onClick={() => removeSearch(query)}
+          >
+            <X size={14} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** The explore page — the search pill on top, browse sections beneath. */
 export function ExploreScreen() {
   const [query, setQuery] = useState("");
@@ -268,6 +307,9 @@ export function ExploreScreen() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") rememberSearch(query);
+            }}
             placeholder="Search colleges, people, reviews"
             aria-label="Search colleges, people, reviews"
             data-search-input=""
@@ -294,6 +336,7 @@ export function ExploreScreen() {
         <SearchResultsList query={query} results={results} />
       ) : (
         <div className="padAll">
+          <RecentSearches onPick={setQuery} />
           <div className="exploreSection">
             <div className="exploreTitle">Trending topics</div>
             <TrendList trends={results.trendHits} />

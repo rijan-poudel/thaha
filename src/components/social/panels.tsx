@@ -14,11 +14,13 @@ import {
   CollegeSuggestionRow,
   CollegesDirectory,
   EventsFeed,
+  RecentSearches,
   SavedReviews,
   SearchResultsList,
   TrendList,
   useSiteSearch,
 } from "./screens";
+import { rememberSearch } from "./search-history";
 import { signOutAction } from "@/lib/auth/actions";
 import {
   COLLEGES,
@@ -58,6 +60,9 @@ function SearchPanelContent({ onClose }: { onClose: () => void }) {
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") rememberSearch(query);
+            }}
             placeholder="Search Campus Nepal"
             aria-label="Search colleges, people, reviews"
           />
@@ -84,6 +89,7 @@ function SearchPanelContent({ onClose }: { onClose: () => void }) {
             <SearchResultsList query={query} results={results} />
           ) : (
             <div className="padAll">
+              <RecentSearches onPick={setQuery} />
               <div className="exploreSection">
                 <div className="exploreTitle">Trending topics</div>
                 <TrendList trends={results.trendHits.slice(0, 7)} />

@@ -21,18 +21,27 @@ export function ThreadView({ post }: { post: FeedPost }) {
   const { replies, likedPosts, reposted, togglePostLike, toggleRepost, addReply } =
     useSocial();
   const [replyText, setReplyText] = useState("");
+  // When set, the composer answers this reply instead of the post — the
+  // parent field the data model always carried, finally wired up.
+  const [replyTarget, setReplyTarget] = useState<{ id: string; handle: string } | null>(null);
 
   const liked = likedPosts.has(post.id);
   const repostedThis = reposted.has(post.id);
   const postReplies = replies
     .filter((reply) => reply.postId === post.id)
-    .map(resolveReply);
+    .map((reply) => ({
+      ...resolveReply(reply),
+      replyingTo: reply.parent
+        ? replies.find((other) => other.id === reply.parent)?.author
+        : undefined,
+    }));
 
   const sendReply = () => {
     const text = replyText.trim();
     if (!text) return;
-    addReply(post.id, text);
+    addReply(post.id, text, replyTarget?.id);
     setReplyText("");
+    setReplyTarget(null);
   };
 
   return (
@@ -102,15 +111,34 @@ export function ThreadView({ post }: { post: FeedPost }) {
 
       <div className="replyComposer">
         <PersonAvatar seed={ME} size={40} className="avatar" />
-        <input
-          value={replyText}
-          onChange={(e) => setReplyText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") sendReply();
-          }}
-          placeholder="Add what you lived through — reply to this..."
-          aria-label="Write a reply"
-        />
+        <div className="composerInputCol">
+          {replyTarget && (
+            <div className="replyTargetChip">
+              <span>
+                Replying to <strong>@{replyTarget.handle}</strong>
+              </span>
+              <button
+                onClick={() => setReplyTarget(null)}
+                aria-label="Cancel replying to this reply"
+              >
+                <X size={12} />
+              </button>
+            </div>
+          )}
+          <input
+            value={replyText}
+            onChange={(e) => setReplyText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") sendReply();
+            }}
+            placeholder={
+              replyTarget
+                ? `Reply to @${replyTarget.handle} — add what you know…`
+                : "Add what you lived through — reply to this..."
+            }
+            aria-label="Write a reply"
+          />
+        </div>
         <button onClick={sendReply} aria-label="Send reply">
           <Send size={18} />
         </button>
@@ -148,7 +176,18 @@ export function ThreadView({ post }: { post: FeedPost }) {
               <span className="timestamp" style={{ marginLeft: 8, fontSize: 12 }}>
                 @{reply.handle} · {reply.time}
               </span>
+              {reply.replyingTo && (
+                <span className="replyContext">Replying to @{reply.replyingTo}</span>
+              )}
               <p>{reply.body}</p>
+              <button
+                className="replyReplyBtn"
+                onClick={() =>
+                  setReplyTarget({ id: reply.id, handle: reply.handle })
+                }
+              >
+                Reply
+              </button>
             </div>
           </motion.div>
         ))}

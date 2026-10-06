@@ -614,6 +614,20 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .trendTag { font-weight: 600; }
 .trendMeta { color: var(--muted); font-size: var(--text-body-sm); margin-top: 1px; }
 
+/* Recent searches — committed queries with per-row forget (the × only
+   shows on row hover, keyboard excepted). */
+.exploreTitleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.recentClear { color: var(--muted); font-size: var(--text-caption); font-weight: 600; padding: 2px 4px; border-radius: 6px; transition: color var(--motion-fast); }
+.recentClear:hover { color: var(--text); }
+.recentRow { display: flex; align-items: center; gap: 6px; border-radius: var(--radius-media); transition: background var(--motion-fast); }
+.recentRow:hover { background: var(--well); }
+.recentText { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; text-align: left; padding: 8px 6px; color: var(--text); font-size: var(--text-body); }
+.recentText svg { color: var(--muted); flex: 0 0 auto; }
+.recentText span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recentRemove { display: grid; place-items: center; color: var(--muted); padding: 7px; border-radius: 999px; flex: 0 0 auto; opacity: 0; transition: color var(--motion-fast), opacity var(--motion-fast); }
+.recentRow:hover .recentRemove, .recentRemove:focus-visible { opacity: 1; }
+.recentRemove:hover { color: var(--text); }
+
 /* College pages. The name + meta block centers against the logo so the
    header reads as one aligned unit instead of three drifting baselines. */
 .collegeHero { display: flex; gap: 16px; align-items: flex-start; padding: 4px 0 18px; }
@@ -752,6 +766,11 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .threadCollege { color: var(--muted); font-size: var(--text-body-sm); margin: 10px 0 7px; }
 .threadOriginal p { font-size: 17px; line-height: 1.5; margin: 0 0 10px; }
 .replyComposer { display: grid; grid-template-columns: 40px minmax(0, 1fr) 34px; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); align-items: center; }
+.composerInputCol { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.replyTargetChip { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--text-2); font-size: var(--text-caption); background: var(--well); border-radius: 999px; padding: 3px 6px 3px 10px; }
+.replyTargetChip strong { color: var(--text); font-weight: 600; }
+.replyTargetChip button { display: grid; place-items: center; color: var(--muted); padding: 3px; border-radius: 999px; }
+.replyTargetChip button:hover { color: var(--text); }
 .replyComposer input { border: 0; outline: none; background: transparent; color: var(--text); }
 .replyComposer input::placeholder { color: var(--muted); }
 .replyComposer button { color: var(--blue); display: grid; place-items: center; min-width: 34px; min-height: 34px; border-radius: 999px; }
@@ -761,6 +780,9 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .sampleReplies > div::after { content: ""; position: absolute; left: 40px; right: 0; bottom: 0; height: 1px; background: var(--hairline); }
 .sampleReplies > div:last-child::after { display: none; }
 .sampleReplies > .threadEmpty::after { display: none; }
+.replyContext { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.replyReplyBtn { width: fit-content; color: var(--muted); font-size: var(--text-caption); font-weight: 600; padding: 3px 5px; margin-top: 3px; border-radius: 6px; transition: color var(--motion-fast); }
+.replyReplyBtn:hover { color: var(--text); }
 .miniAvatar { width: 28px; height: 28px; border-radius: 999px; background: var(--well); color: var(--text-2); display: grid; place-items: center; font-size: 12px; object-fit: cover; }
 .miniAvatar.light { background: var(--card); border: 1px solid var(--line); color: var(--text-2); }
 .sampleReplies p { margin: 3px 0 0; font-size: var(--text-body); line-height: 1.4; }
