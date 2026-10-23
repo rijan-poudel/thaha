@@ -474,6 +474,16 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .welcomeActions .joinButton { background: var(--card); }
 .welcomeDismiss { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; color: var(--muted); }
 
+/* Loading skeleton — the quiet stand-in while a route streams in. Same
+   geometry as the feed it replaces; an opacity pulse, never a spinner. */
+.feedSkeleton { padding: 0 16px; }
+.skelRow { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+.skelCircle, .skelBar { background: var(--well); border-radius: 999px; animation: skelPulse 1.6s ease-in-out infinite; }
+.skelCircle { width: 32px; height: 32px; flex: 0 0 auto; }
+.skelBar { height: 12px; }
+.skelCol { display: flex; flex-direction: column; gap: 9px; flex: 1; min-width: 0; }
+@keyframes skelPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
 /* ------------------------------------------------------------
    Posts — flat on the white panel, quiet inset rules between
    rows, 32px avatars, weight-driven 12–15px type.

@@ -61,7 +61,7 @@ export function socialCard(
 ): NonNullable<import("next").Metadata["openGraph"]> {
   return {
     type: "website",
-    siteName: "thaha",
+    siteName: "Campus Nepal",
     locale: "en_US",
     url: path,
     title,
@@ -71,7 +71,7 @@ export function socialCard(
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "thaha — evidence-first college discovery for Nepal",
+        alt: "Campus Nepal — the campus is online.",
       },
     ],
   };

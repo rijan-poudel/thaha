@@ -311,7 +311,7 @@ export function ExploreScreen() {
               // Skip IME-confirmation Enters (Nepali transliteration).
               if (event.key === "Enter" && !event.nativeEvent.isComposing) rememberSearch(query);
             }}
-            placeholder="Search colleges, people, reviews"
+            placeholder="Search Campus Nepal"
             aria-label="Search colleges, people, reviews"
             data-search-input=""
             autoFocus
