@@ -129,7 +129,9 @@ export function ThreadView({ post }: { post: FeedPost }) {
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") sendReply();
+              // Enter sends — unless the IME is mid-composition (Nepali
+              // transliteration keyboards confirm with Enter).
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) sendReply();
             }}
             placeholder={
               replyTarget

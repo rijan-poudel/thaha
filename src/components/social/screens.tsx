@@ -308,7 +308,8 @@ export function ExploreScreen() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") rememberSearch(query);
+              // Skip IME-confirmation Enters (Nepali transliteration).
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) rememberSearch(query);
             }}
             placeholder="Search colleges, people, reviews"
             aria-label="Search colleges, people, reviews"

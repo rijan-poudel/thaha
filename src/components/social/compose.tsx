@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, X } from "lucide-react";
@@ -12,6 +12,51 @@ import { COLLEGES, ME, studentByUsername, type Flair } from "@/lib/social/data";
 
 const FLAIRS: Flair[] = ["Review", "Advice", "Warning", "Question", "Campus Life"];
 const MAX_LENGTH = 500;
+
+/**
+ * The in-progress post survives closing the modal, navigating, even a
+ * refresh — a 400-character review should never die to an accidental
+ * Escape. Cleared the moment the text is emptied (posting empties it).
+ */
+const DRAFT_KEY = "thaha:compose-draft";
+
+interface StoredDraft {
+  content: string;
+  flair?: Flair;
+  anonymous: boolean;
+}
+
+function readDraft(): StoredDraft {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === "object") {
+      const d = parsed as Partial<StoredDraft>;
+      if (typeof d.content === "string") {
+        return {
+          content: d.content,
+          flair: d.flair,
+          anonymous: d.anonymous === true,
+        };
+      }
+    }
+  } catch {
+    // No draft, or storage is unavailable — start clean.
+  }
+  return { content: "", flair: undefined, anonymous: false };
+}
+
+function writeDraft(draft: StoredDraft): void {
+  try {
+    if (draft.content.trim()) {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } else {
+      window.localStorage.removeItem(DRAFT_KEY);
+    }
+  } catch {
+    // Private mode: the draft just lives for this session.
+  }
+}
 
 function SelectChevron() {
   return (
@@ -37,10 +82,18 @@ export function ComposeModal() {
   const router = useRouter();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const me = studentByUsername(ME)!;
-  const [draft, setDraft] = useState("");
+  // Restored from the persisted draft — opening the composer mid-thought
+  // finds the words still there.
+  const [draft, setDraft] = useState<string>(() => readDraft().content);
   const [college, setCollege] = useState(me.college);
-  const [flair, setFlair] = useState<Flair>("Review");
-  const [anonymous, setAnonymous] = useState(false);
+  const [flair, setFlair] = useState<Flair | undefined>(() => readDraft().flair);
+  const [anonymous, setAnonymous] = useState<boolean>(() => readDraft().anonymous);
+
+  // Every change is written straight through; an empty draft removes the
+  // key, so posting (which empties the text) cleans up after itself.
+  useEffect(() => {
+    writeDraft({ content: draft, flair, anonymous });
+  }, [draft, flair, anonymous]);
 
   useModalBehavior(composeOpen, closeCompose, dialogRef);
 
@@ -105,7 +158,9 @@ export function ComposeModal() {
                   value={draft}
                   onChange={(e) => setDraft(e.target.value.slice(0, MAX_LENGTH))}
                   onKeyDown={(e) => {
-                    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") post();
+                    // isComposing: an IME confirms with Enter — Nepali
+                    // transliteration keyboards must not submit mid-word.
+                    if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !e.nativeEvent.isComposing) post();
                   }}
                   placeholder="आफ्नो क्याम्पसको बारेमा जुनियरहरूले के जान्नुपर्छ?"
                   rows={6}
@@ -140,7 +195,7 @@ export function ComposeModal() {
                     <div style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
                       <select
                         className="miniSelect"
-                        value={flair}
+                        value={flair ?? "Review"}
                         onChange={(e) => setFlair(e.target.value as Flair)}
                         aria-label="Post type"
                       >
