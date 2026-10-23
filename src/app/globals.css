@@ -458,13 +458,15 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .chip { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); border: 1px solid var(--blue); background: var(--card); padding: 4px 10px; border-radius: 999px; font-size: var(--text-caption); }
 .chip button { display: grid; place-items: center; color: var(--blue); }
 
-/* Cold-start strip — the guide's quiet card fill, kept compact. */
+/* Cold-start strip — the guide's quiet card fill, kept compact. Copy owns
+   the full width (a squeezed side-by-side column wrapped mid-thought);
+   actions run beneath it. */
 .welcomeStrip {
   position: relative; background: var(--well); border-radius: var(--radius-cards);
-  padding: 11px 44px 11px 16px; margin: 12px 16px 4px;
-  display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+  padding: 12px 44px 12px 16px; margin: 12px 16px 4px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
 }
-.welcomeCopy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.welcomeCopy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .welcomeCopy strong { font-size: var(--text-body); }
 .welcomeCopy span { color: var(--text-2); font-size: var(--text-body-sm); line-height: 1.4; }
 .welcomeCopy .npLine { color: var(--muted); }
@@ -712,7 +714,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .composerFields { min-width: 0; }
 .composerIdentity { font-size: 14px; font-weight: 600; margin: 2px 0 12px; }
 .composerIdentity span { color: var(--muted); font-weight: 400; }
-.composerFields textarea { width: 100%; border: 0; outline: 0; resize: vertical; background: transparent; font-size: var(--text-body); line-height: 1.4; min-height: 150px; color: var(--text); background-image: linear-gradient(var(--text), var(--text)); background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 calc(100% - 2px); transition: background-size var(--motion-slow) var(--ease-out); }
+.composerFields textarea { width: 100%; border: 0; outline: 0; resize: none; background: transparent; font-size: var(--text-body); line-height: 1.4; min-height: 150px; color: var(--text); background-image: linear-gradient(var(--text), var(--text)); background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 calc(100% - 2px); transition: background-size var(--motion-slow) var(--ease-out); }
 .composerFields textarea:focus { background-size: 100% 1px; }
 .composerFields textarea::placeholder { color: var(--muted); }
 /* Footer owns the config too: selects, anon toggle, then counter and
@@ -801,8 +803,10 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 
 /* Ink tooltips for icon-only controls (rail sidebar, FAB, add-panel).
    They scale out of the anchor on a spring; [data-tip] holds the text,
-   .tipLeft opens leftward for controls on the screen's right edge. */
-[data-tip] { position: relative; }
+   .tipLeft opens leftward for controls on the screen's right edge.
+   .fab is excluded: it is position:fixed (already a containing block for
+   the ::after), and this rule would demote it into normal flow. */
+[data-tip]:not(.fab) { position: relative; }
 [data-tip]::after {
   content: attr(data-tip);
   position: absolute; left: calc(100% + 12px); top: 50%;

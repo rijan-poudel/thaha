@@ -876,7 +876,7 @@ export const EVENTS: CampusEvent[] = [
     id: "e3",
     title: "Freshers' Night",
     college: "st-xaviers-college",
-    weekday: "Wed",
+    weekday: "Thu",
     day: "22",
     month: "Oct",
     time: "5:30 PM",

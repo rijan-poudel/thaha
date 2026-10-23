@@ -37,8 +37,12 @@ function getSnapshot(): string[] {
   return parsed;
 }
 
+// One shared empty list — getServerSnapshot must return the same
+// reference on every call or React treats the store as never-settling.
+const EMPTY: string[] = [];
+
 function getServerSnapshot(): string[] {
-  return [];
+  return EMPTY;
 }
 
 function subscribe(callback: () => void) {
