@@ -633,6 +633,17 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .trendTag { font-weight: 600; }
 .trendMeta { color: var(--muted); font-size: var(--text-body-sm); margin-top: 1px; }
 
+/* The campus's own upcoming events, previewed on its page. */
+.collegeEvents { padding: 4px 20px 0; }
+.collegeEventRows { margin-top: 4px; }
+.collegeEventRow { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; }
+.collegeEventRow::after { content: ""; position: absolute; left: 54px; right: 0; bottom: 0; height: 1px; background: var(--hairline); }
+.collegeEventRow:last-child::after { display: none; }
+.collegeEventMain { min-width: 0; }
+.collegeEventsLink { margin-left: 0; }
+
+.emptyState .joinButton { justify-self: center; margin-top: 6px; }
+
 /* Recent searches — committed queries with per-row forget (the × only
    shows on row hover, keyboard excepted). */
 .exploreTitleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }

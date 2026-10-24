@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CollegeBriefing, CollegeHero, CollegePosts } from "@/components/social/screens";
 import {
+  CollegeBriefing,
+  CollegeEvents,
+  CollegeHero,
+  CollegePosts,
+} from "@/components/social/screens";
+import {
+  EVENTS,
   collegeBriefing,
   collegeBySlug,
   postsForCollege,
@@ -30,6 +36,7 @@ export default async function CollegePage({
   // client section so posts composed in this browser join the conversation.
   const seedPosts = postsForCollege(slug);
   const briefing = collegeBriefing(slug);
+  const collegeEvents = EVENTS.filter((event) => event.college === slug);
 
   return (
     <section className="feedSurface">
@@ -41,6 +48,7 @@ export default async function CollegePage({
         total={seedPosts.length}
         collegeSlug={slug}
       />
+      <CollegeEvents events={collegeEvents} />
       <CollegePosts slug={slug} seedPosts={seedPosts} />
     </section>
   );

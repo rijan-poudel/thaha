@@ -546,6 +546,50 @@ export function CollegeBriefing({
   );
 }
 
+/** The campus's own upcoming events, on its page — the /events surface
+ * previewed where the campus lives. Past events don't render (the events
+ * page keeps the archive); nothing upcoming renders nothing at all. */
+export function CollegeEvents({ events }: { events: CampusEvent[] }) {
+  const upcoming = events.filter((event) => !eventIsPast(event)).slice(0, 3);
+  if (upcoming.length === 0) return null;
+  return (
+    <div className="collegeEvents">
+      <h2 className="briefingTitle">Upcoming here.</h2>
+      <div className="collegeEventRows">
+        {upcoming.map((event) => (
+          <div className="collegeEventRow" key={event.id}>
+            <div className="eventDate">
+              <span>{event.month.toUpperCase()}</span>
+              <strong>{event.day}</strong>
+            </div>
+            <div className="collegeEventMain">
+              <div className="eventRowTitle">{event.title}</div>
+              <div className="eventRowMeta">
+                <span>
+                  {event.weekday} {event.time}
+                </span>
+                <span className="dot">·</span>
+                <span>{event.location}</span>
+              </div>
+            </div>
+            <a
+              className="calLink"
+              href={calendarUrl(event)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <CalendarPlus size={13} /> Calendar
+            </a>
+          </div>
+        ))}
+      </div>
+      <Link href="/events" className="allCollegesLink collegeEventsLink">
+        All campus events
+      </Link>
+    </div>
+  );
+}
+
 /** Events — month groups, a college filter, and anchorable rows. Past
  * events stay visible but retire quietly; upcoming ones get a real
  * "add to calendar" escape hatch. */
