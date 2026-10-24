@@ -793,7 +793,12 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .sampleReplies > div:last-child::after { display: none; }
 .sampleReplies > .threadEmpty::after { display: none; }
 .replyContext { color: var(--muted); font-size: 12px; margin-left: 6px; }
-.replyReplyBtn { width: fit-content; color: var(--muted); font-size: var(--text-caption); font-weight: 600; padding: 3px 5px; margin-top: 3px; border-radius: 6px; transition: color var(--motion-fast); }
+.replyActions { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.replyLikeBtn { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: var(--text-caption); font-weight: 600; padding: 3px 5px; border-radius: 6px; transition: color var(--motion-fast); }
+.replyLikeBtn:hover { color: var(--text); }
+.replyLikeBtn.liked { color: var(--text); }
+.replyLikeBtn .count { font-weight: 600; }
+.replyReplyBtn { width: fit-content; color: var(--muted); font-size: var(--text-caption); font-weight: 600; padding: 3px 5px; border-radius: 6px; transition: color var(--motion-fast); }
 .replyReplyBtn:hover { color: var(--text); }
 .miniAvatar { width: 28px; height: 28px; border-radius: 999px; background: var(--well); color: var(--text-2); display: grid; place-items: center; font-size: 12px; object-fit: cover; }
 .miniAvatar.light { background: var(--card); border: 1px solid var(--line); color: var(--text-2); }

@@ -18,8 +18,16 @@ import { ME, resolvePost, resolveReply, type FeedPost } from "@/lib/social/data"
  * the (.)post intercepting route on in-app navigation.
  */
 export function ThreadView({ post }: { post: FeedPost }) {
-  const { replies, likedPosts, reposted, togglePostLike, toggleRepost, addReply } =
-    useSocial();
+  const {
+    replies,
+    likedPosts,
+    likedReplies,
+    reposted,
+    togglePostLike,
+    toggleReplyLike,
+    toggleRepost,
+    addReply,
+  } = useSocial();
   const [replyText, setReplyText] = useState("");
   // When set, the composer answers this reply instead of the post — the
   // parent field the data model always carried, finally wired up.
@@ -153,46 +161,63 @@ export function ThreadView({ post }: { post: FeedPost }) {
             <span>Set the tone — the first reply carries far here.</span>
           </div>
         )}
-        {postReplies.map((reply, i) => (
-          <motion.div
-            key={reply.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ ...RISE, delay: Math.min(i * 0.04, 0.24) }}
-          >
-            <PersonAvatar
-              seed={reply.handle}
-              src={reply.avatar}
-              size={24}
-              className="miniAvatar"
-            />
-            <div>
-              <strong>
-                {reply.name}
-                {reply.verified && (
-                  <span className="verified" title="Verified student" style={{ marginLeft: 6 }}>
-                    <Check size={8} strokeWidth={3} />
-                  </span>
+        {postReplies.map((reply, i) => {
+          const replyLiked = likedReplies.has(reply.id);
+          const replyLikes = reply.likes + (replyLiked ? 1 : 0);
+          return (
+            <motion.div
+              key={reply.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...RISE, delay: Math.min(i * 0.04, 0.24) }}
+            >
+              <PersonAvatar
+                seed={reply.handle}
+                src={reply.avatar}
+                size={24}
+                className="miniAvatar"
+              />
+              <div>
+                <strong>
+                  {reply.name}
+                  {reply.verified && (
+                    <span className="verified" title="Verified student" style={{ marginLeft: 6 }}>
+                      <Check size={8} strokeWidth={3} />
+                    </span>
+                  )}
+                </strong>
+                <span className="timestamp" style={{ marginLeft: 8, fontSize: 12 }}>
+                  @{reply.handle} · {reply.time}
+                </span>
+                {reply.replyingTo && (
+                  <span className="replyContext">Replying to @{reply.replyingTo}</span>
                 )}
-              </strong>
-              <span className="timestamp" style={{ marginLeft: 8, fontSize: 12 }}>
-                @{reply.handle} · {reply.time}
-              </span>
-              {reply.replyingTo && (
-                <span className="replyContext">Replying to @{reply.replyingTo}</span>
-              )}
-              <p>{reply.body}</p>
-              <button
-                className="replyReplyBtn"
-                onClick={() =>
-                  setReplyTarget({ id: reply.id, handle: reply.handle })
-                }
-              >
-                Reply
-              </button>
-            </div>
-          </motion.div>
-        ))}
+                <p>{reply.body}</p>
+                <div className="replyActions">
+                  <button
+                    className={replyLiked ? "replyLikeBtn liked" : "replyLikeBtn"}
+                    onClick={() => toggleReplyLike(reply.id)}
+                    aria-pressed={replyLiked}
+                    aria-label={replyLiked ? "Unlike reply" : "Like reply"}
+                  >
+                    <Heart size={13} fill={replyLiked ? "currentColor" : "none"} />
+                    {replyLikes > 0 && (
+                      <CountUp className="count" value={replyLikes} />
+                    )}
+                  </button>
+                  <button
+                    className="replyReplyBtn"
+                    onClick={() =>
+                      setReplyTarget({ id: reply.id, handle: reply.handle })
+                    }
+                  >
+                    Reply
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
     </>
   );
