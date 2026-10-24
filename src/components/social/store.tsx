@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -20,12 +21,15 @@ import {
 } from "@/lib/social/data";
 import {
   deletePersistedPost,
+  engagementToReply,
   storedToPost,
   storedToReply,
   toggleInPersisted,
   updatePersistedSocial,
   usePersistedSocial,
 } from "./persisted";
+import { makeEngagements } from "./engagement";
+import { studentByUsername } from "@/lib/social/data";
 
 /**
  * The client store — every bit of prototype interactivity lives here:
@@ -108,14 +112,20 @@ export function SocialProvider({
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   // User content is stored as drafts and rebuilt against the current
-  // persona; seed content always comes fresh from the data module.
+  // persona; seed content always comes fresh from the data module. The
+  // campus's own responses to your posts land through engagementToReply —
+  // they keep their real author, unlike your replies (always ME).
   const userPosts = useMemo<Post[]>(
     () => (persisted?.posts ?? []).map(storedToPost),
     [persisted],
   );
   const posts = useMemo<Post[]>(() => [...userPosts, ...POSTS], [userPosts]);
   const replies = useMemo<Reply[]>(
-    () => [...(persisted?.replies ?? []).map(storedToReply), ...REPLIES],
+    () => [
+      ...(persisted?.replies ?? []).map(storedToReply),
+      ...(persisted?.landed ?? []).map(engagementToReply),
+      ...REPLIES,
+    ],
     [persisted],
   );
 
@@ -226,23 +236,56 @@ export function SocialProvider({
     }, 2400);
   }, []);
 
-  const submitPost = useCallback((draft: ComposeDraft) => {
-    updatePersistedSocial((prev) => ({
-      ...prev,
-      posts: [
-        ...prev.posts,
-        {
-          kind: "post" as const,
-          at: Date.now(),
-          content: draft.content,
-          college: draft.college,
-          flair: draft.flair,
-          anonymous: draft.anonymous,
-        },
-      ],
-    }));
-    setComposeOpen(false);
-  }, []);
+  const submitPost = useCallback(
+    (draft: ComposeDraft) => {
+      const at = Date.now();
+      const id = `up${at}`;
+      updatePersistedSocial((prev) => ({
+        ...prev,
+        posts: [
+          ...prev.posts,
+          {
+            kind: "post" as const,
+            at,
+            content: draft.content,
+            college: draft.college,
+            flair: draft.flair,
+            anonymous: draft.anonymous,
+          },
+        ],
+        // The wall answers: schedule the campus's response. The timings
+        // ride in the blob, so a refresh mid-wait doesn't swallow them.
+        pending: [...prev.pending, ...makeEngagements(id, draft.college, draft.flair)],
+      }));
+      setComposeOpen(false);
+    },
+    [],
+  );
+
+  // The living campus: due engagements become replies from their own
+  // voice and a toast carries the news. The interval is cheap and catches
+  // items that came due while the tab slept. Responses to a post that was
+  // deleted while pending are dropped silently — nothing to notify about.
+  useEffect(() => {
+    if (!persisted || persisted.pending.length === 0) return;
+    const timer = setInterval(() => {
+      const due = persisted.pending.filter((item) => item.at <= Date.now());
+      if (due.length === 0) return;
+      const dueSet = new Set(due);
+      const known = new Set(persisted.posts.map((post) => `up${post.at}`));
+      const landable = due.filter((item) => known.has(item.postId));
+      updatePersistedSocial((prev) => ({
+        ...prev,
+        pending: prev.pending.filter((item) => !dueSet.has(item)),
+        landed: [...prev.landed, ...landable],
+      }));
+      for (const item of landable) {
+        const name = studentByUsername(item.author)?.name ?? item.author;
+        pushToast(`${name} replied to your post`);
+      }
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [persisted, pushToast]);
 
   const value = useMemo<SocialStore>(
     () => ({

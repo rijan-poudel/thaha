@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Search, X } from "lucide-react";
+import { Check, CalendarPlus, Search, X } from "lucide-react";
 import { CountUp, SPRING } from "./motion";
 import { PersonAvatar } from "./avatar";
 import { useSocial } from "./store";
@@ -546,7 +546,58 @@ export function CollegeBriefing({
   );
 }
 
-/** Events — month groups, a college filter, and anchorable rows. */
+/** Events — month groups, a college filter, and anchorable rows. Past
+ * events stay visible but retire quietly; upcoming ones get a real
+ * "add to calendar" escape hatch. */
+const MONTH_INDEX: Record<string, number> = {
+  Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
+  Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
+};
+
+function eventIsPast(event: CampusEvent): boolean {
+  const end = new Date(
+    event.year,
+    MONTH_INDEX[event.month] ?? 0,
+    Number(event.day),
+    23,
+    59,
+    59,
+  );
+  return end.getTime() < Date.now();
+}
+
+function parseTime(time: string): { hours: number; minutes: number } {
+  const match = time.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if (!match) return { hours: 10, minutes: 0 };
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (match[3].toUpperCase() === "PM" && hours !== 12) hours += 12;
+  if (match[3].toUpperCase() === "AM" && hours === 12) hours = 0;
+  return { hours, minutes };
+}
+
+/** A Google Calendar template link — the one calendar integration that
+ * needs no backend and no auth for the person adding the event. */
+function calendarUrl(event: CampusEvent): string {
+  const { hours, minutes } = parseTime(event.time);
+  const start = new Date(event.year, MONTH_INDEX[event.month] ?? 0, Number(event.day), hours, minutes);
+  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+  const stamp = (d: Date) =>
+    `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(
+      d.getDate(),
+    ).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}${String(
+      d.getMinutes(),
+    ).padStart(2, "0")}00`;
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `${event.title} — ${collegeBySlug(event.college)?.name ?? "Campus Nepal"}`,
+    dates: `${stamp(start)}/${stamp(end)}`,
+    location: event.location,
+    details: event.description ?? "",
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
+
 export function EventsFeed({ events }: { events: CampusEvent[] }) {
   const { interested, toggleInterested } = useSocial();
   const [collegeFilter, setCollegeFilter] = useState("All");
@@ -600,12 +651,17 @@ export function EventsFeed({ events }: { events: CampusEvent[] }) {
             <div className="monthHead">{month}</div>
             {monthEvents.map((event) => {
               const going = interested.has(event.id);
+              const past = eventIsPast(event);
               // When a college filter is active the chip already says which
               // campus you're looking at — repeating it in every row is
               // noise that wraps the meta line.
               const showCollege = collegeFilter === "All";
               return (
-                <div className="eventRow" key={event.id} id={event.id}>
+                <div
+                  className={past ? "eventRow past" : "eventRow"}
+                  key={event.id}
+                  id={event.id}
+                >
                   <div className="eventDate">
                     <span>{event.month.toUpperCase()}</span>
                     <strong>{event.day}</strong>
@@ -628,32 +684,48 @@ export function EventsFeed({ events }: { events: CampusEvent[] }) {
                     {event.description && (
                       <div className="eventRowDesc">{event.description}</div>
                     )}
-                  </div>
-                  <button
-                    className={going ? "goingButton on" : "goingButton"}
-                    onClick={() => toggleInterested(event.id)}
-                    aria-pressed={going}
-                  >
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.span
-                        key={going ? "on" : "off"}
-                        initial={{ y: 8, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={{ y: -8, opacity: 0 }}
-                        transition={{ duration: 0.12, ease: "easeOut" }}
-                        style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                    {!past && (
+                      <a
+                        className="calLink"
+                        href={calendarUrl(event)}
+                        target="_blank"
+                        rel="noopener noreferrer"
                       >
-                        {going ? (
-                          <>
-                            Going <Check size={13} strokeWidth={3} /> ·{" "}
-                            {formatExact(event.going + 1)}
-                          </>
-                        ) : (
-                          <>Going · {formatExact(event.going)}</>
-                        )}
-                      </motion.span>
-                    </AnimatePresence>
-                  </button>
+                        <CalendarPlus size={13} /> Add to calendar
+                      </a>
+                    )}
+                  </div>
+                  {past ? (
+                    <span className="eventDone">
+                      Happened · {event.month} {event.day}
+                    </span>
+                  ) : (
+                    <button
+                      className={going ? "goingButton on" : "goingButton"}
+                      onClick={() => toggleInterested(event.id)}
+                      aria-pressed={going}
+                    >
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.span
+                          key={going ? "on" : "off"}
+                          initial={{ y: 8, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          exit={{ y: -8, opacity: 0 }}
+                          transition={{ duration: 0.12, ease: "easeOut" }}
+                          style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                        >
+                          {going ? (
+                            <>
+                              Going <Check size={13} strokeWidth={3} /> ·{" "}
+                              {formatExact(event.going + 1)}
+                            </>
+                          ) : (
+                            <>Going · {formatExact(event.going)}</>
+                          )}
+                        </motion.span>
+                      </AnimatePresence>
+                    </button>
+                  )}
                 </div>
               );
             })}

@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, Heart, MessageCircle, Repeat2, Send, X } from "lucide-react";
+import { Check, Heart, MessageCircle, Repeat2, Send, X } from "lucide-react";
 import { CountUp, LikeWrap, RISE, SPRING } from "./motion";
 import { PersonAvatar } from "./avatar";
 import { useSocial } from "./store";
@@ -39,6 +38,7 @@ export function ThreadView({ post }: { post: FeedPost }) {
     .filter((reply) => reply.postId === post.id)
     .map((reply) => ({
       ...resolveReply(reply),
+      parent: reply.parent,
       replyingTo: reply.parent
         ? replies.find((other) => other.id === reply.parent)?.author
         : undefined,
@@ -169,6 +169,7 @@ export function ThreadView({ post }: { post: FeedPost }) {
           return (
             <motion.div
               key={reply.id}
+              className={reply.parent ? "replyIsChild" : undefined}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...RISE, delay: Math.min(i * 0.04, 0.24) }}
@@ -279,16 +280,14 @@ function ThreadModal({
  * Hard-loaded /post/[id] when the server's seed doesn't know the id — the
  * post was composed in this browser (or has been deleted since). The page
  * chrome matches the seed thread page: back link, then the thread, or a
- * gentle empty state instead of a 404.
+ * gentle empty state instead of a 404. (The back link itself comes from
+ * the page — this component is the thread body only.)
  */
 export function StoreThreadPage({ id }: { id: string }) {
   const { posts } = useSocial();
   const post = posts.find((p) => p.id === id);
   return (
     <section className="threadPage">
-      <Link href="/" className="threadBack">
-        <ArrowLeft size={15} /> Back to the feed
-      </Link>
       {post ? (
         <ThreadView post={resolvePost(post)} />
       ) : (

@@ -30,8 +30,7 @@ import {
   collegeBySlug,
   resolvePost,
   studentByUsername,
-} from "@/lib/social/data";
-import type { PanelType } from "./prefs";
+} from "@/lib/social/data";import type { PanelType } from "./prefs";
 
 /**
  * Contents for the panels that pin to the right of the anchor route.
@@ -114,14 +113,24 @@ function SearchPanelContent({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Activity — the trail this browser actually left: replies you wrote,
- * reviews you saved, campuses you follow. Real store data, not a simulated
- * notification feed; replies count only when this persona authored them —
- * the seed catalog's other voices stay out. A fresh visitor who hasn't
- * replied to anything gets the honest empty state. */
+/** Activity — the trail this browser actually left, plus what the campus
+ * left on it: replies to your posts, replies you wrote, reviews you saved,
+ * campuses you follow. Real store data, not a simulated notification feed;
+ * a fresh visitor gets the honest empty state. */
 export function ActivityScreen() {
   const { posts, replies, savedPosts, following } = useSocial();
 
+  const myPostIds = useMemo(
+    () => new Set(posts.filter((post) => post.author === ME).map((post) => post.id)),
+    [posts],
+  );
+  const repliesToMine = useMemo(
+    () =>
+      replies.filter(
+        (reply) => myPostIds.has(reply.postId) && reply.author !== ME,
+      ),
+    [replies, myPostIds],
+  );
   const myReplies = useMemo(
     () => replies.filter((reply) => reply.author === ME),
     [replies],
@@ -135,7 +144,12 @@ export function ActivityScreen() {
     [following],
   );
 
-  if (myReplies.length === 0 && saved.length === 0 && followedColleges.length === 0) {
+  if (
+    repliesToMine.length === 0 &&
+    myReplies.length === 0 &&
+    saved.length === 0 &&
+    followedColleges.length === 0
+  ) {
     return (
       <section className="feedSurface">
         <div className="padAll">
@@ -153,6 +167,27 @@ export function ActivityScreen() {
 
   return (
     <section className="feedSurface">
+      {repliesToMine.length > 0 && (
+        <div className="exploreSection">
+          <div className="exploreTitle padTitle">Replies to your posts</div>
+          {repliesToMine.map((reply) => (
+            <Link
+              key={reply.id}
+              href={`/post/${reply.postId}`}
+              className="activityRow"
+            >
+              <span className="activityMain">
+                <strong>
+                  {studentByUsername(reply.author)?.name ?? `@${reply.author}`}
+                </strong>{" "}
+                on your post — {reply.content}
+              </span>
+              <span className="activityTime">{reply.timeAgo}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
       {myReplies.length > 0 && (
         <div className="exploreSection">
           <div className="exploreTitle padTitle">Your replies</div>

@@ -70,6 +70,7 @@ export interface Reply {
 export interface CampusEvent {
   id: string;
   title: string;
+  year: number;
   college: string;
   weekday: string;
   day: string;
@@ -421,7 +422,7 @@ export const POSTS: Post[] = [
     author: "rohan",
     college: "pulchowk-campus",
     content:
-      "Four years at Pulchowk, the honest receipt. What the brochure calls 'holistic development' is mostly you figuring things out with three friends and a borrowed tutorial. Attendance rules are enforced when the board demands it and forgotten when it doesn't. The labs work about as often as the canteen's chai is hot. But the alumni network is real — my internship came from a senior I met at a robotics club session in year two, not from anything the placement cell did. So: join one club that builds things, befriend the seniors, and treat the classroom as the second priority. It sounds wrong. It is what happened.",
+      "Four years at Pulchowk, the honest receipt. What the brochure calls 'holistic development' is mostly you figuring things out with three friends and a borrowed tutorial.\n\nAttendance rules are enforced when the board demands it and forgotten when it doesn't. The labs work about as often as the canteen's chai is hot.\n\nBut the alumni network is real — my internship came from a senior I met at a robotics club session in year two, not from anything the placement cell did.\n\nSo: join one club that builds things, befriend the seniors, and treat the classroom as the second priority. It sounds wrong. It is what happened.",
     timeAgo: "1d",
     likes: 356,
     reposts: 78,
@@ -444,7 +445,7 @@ export const POSTS: Post[] = [
     author: "sujan",
     college: "tri-chandra-campus",
     content:
-      "Warning for anyone choosing a campus for the science: one oscilloscope for thirty students in today's practical. We took turns pretending to adjust knobs. I love this place — but if working labs matter for your program, walk the actual labs during a live practical before you pay the admission fee. Brochure photos are from 2016 and a better day.",
+      "Warning for anyone choosing a campus for the science: one oscilloscope for thirty students in today's practical. We took turns pretending to adjust knobs.\n\nI love this place — but if working labs matter for your program, walk the actual labs during a live practical before you pay the admission fee.\n\nBrochure photos are from 2016 and a better day.",
     timeAgo: "8h",
     likes: 173,
     reposts: 41,
@@ -478,7 +479,7 @@ export const POSTS: Post[] = [
     author: "prerana",
     college: "kathmandu-university",
     content:
-      "KU, from first year to final year, honestly: the real product isn't the degree, it's the continuous assessment system. There is no 'exam season panic' because there is no exam season — just deadlines that actually move you. It costs more, and the hill fog costs you your laundry twice a winter. What I'd tell anyone deciding: if you self-manage well, save the fee money and go TU. If you need structure to survive, KU's structure is genuinely worth it. That's the whole decision.",
+      "KU, from first year to final year, honestly: the real product isn't the degree, it's the continuous assessment system. There is no 'exam season panic' because there is no exam season — just deadlines that actually move you.\n\nIt costs more, and the hill fog costs you your laundry twice a winter.\n\nWhat I'd tell anyone deciding: if you self-manage well, save the fee money and go TU. If you need structure to survive, KU's structure is genuinely worth it. That's the whole decision.",
     timeAgo: "9h",
     likes: 289,
     reposts: 64,
@@ -503,7 +504,7 @@ export const POSTS: Post[] = [
     author: "anisha",
     college: "st-xaviers-college",
     content:
-      "Things I actually tell juniors at St. Xavier's: pay the semester fee in the first week — the 'late fee' is real and it is Rs 5,000; the scholarship forms open for exactly nine days in Baishakh and nobody announces it twice; and the activity fee everyone complains about? Run for the student council and you'll see where every rupee goes. Consequences teach faster than advice, but advice is cheaper.",
+      "Things I actually tell juniors at St. Xavier's: pay the semester fee in the first week — the 'late fee' is real and it is Rs 5,000;\nthe scholarship forms open for exactly nine days in Baishakh and nobody announces it twice;\nand the activity fee everyone complains about? Run for the student council and you'll see where every rupee goes.\n\nConsequences teach faster than advice, but advice is cheaper.",
     timeAgo: "1d",
     likes: 198,
     reposts: 45,
@@ -514,7 +515,7 @@ export const POSTS: Post[] = [
     author: "sarmila",
     college: "iaas-rampur",
     content:
-      "Reviewing my own program before the entrance applications open: agriculture at IAAS is early mornings, real research farms, and professors who know your name. The job market is quieter than IT but steadier — every agro company, every NGO, every district office needs people who understand soil. If you want the city startup track, this isn't it. If you want work that exists in every district of Nepal, you won't regret it.",
+      "Reviewing my own program before the entrance applications open: agriculture at IAAS is early mornings, real research farms, and professors who know your name.\n\nThe job market is quieter than IT but steadier — every agro company, every NGO, every district office needs people who understand soil.\n\nIf you want the city startup track, this isn't it. If you want work that exists in every district of Nepal, you won't regret it.",
     timeAgo: "14h",
     likes: 121,
     reposts: 19,
@@ -537,7 +538,7 @@ export const POSTS: Post[] = [
     author: "manisha",
     college: "nepal-engineering-college",
     content:
-      "Three questions to ask before paying any private engineering admission — I learned each the expensive way. One: which lab courses get cancelled this year, and what replaces them? Two: is the 'internship support' a list of companies or a person who answers the phone? Three: what did the fee look like three years ago, because the notice board only shows this year's. Any college that dodges these three is answering for you.",
+      "Three questions to ask before paying any private engineering admission — I learned each the expensive way.\n\nOne: which lab courses get cancelled this year, and what replaces them?\n\nTwo: is the 'internship support' a list of companies or a person who answers the phone?\n\nThree: what did the fee look like three years ago, because the notice board only shows this year's.\n\nAny college that dodges these three is answering for you.",
     timeAgo: "1d",
     likes: 264,
     reposts: 71,
@@ -549,7 +550,7 @@ export const POSTS: Post[] = [
     author: "aayush",
     college: "prithvi-narayan-campus",
     content:
-      "Honest Pokhara campus review since everyone asks: mornings in class, evenings at Lakeside, and the semester fee bump arrives every year like festival season. Hostels near the campus are cheap; the wifi in them is decorative. The teaching is solid in the core departments, patchy in the electives. Best part isn't academic — you learn to plan your own projects because nobody will plan them for you. Come for the fees, stay because you'll actually like your batch.",
+      "Honest Pokhara campus review since everyone asks: mornings in class, evenings at Lakeside, and the semester fee bump arrives every year like festival season.\n\nHostels near the campus are cheap; the wifi in them is decorative.\n\nThe teaching is solid in the core departments, patchy in the electives. Best part isn't academic — you learn to plan your own projects because nobody will plan them for you.\n\nCome for the fees, stay because you'll actually like your batch.",
     timeAgo: "20h",
     likes: 156,
     reposts: 27,
@@ -560,7 +561,7 @@ export const POSTS: Post[] = [
     author: "priya",
     college: "padma-kanya-campus",
     content:
-      "Advice I wish someone had given me in first year: join exactly one club, not four. I joined the debate society and the newsletter, and one of them taught me to write under deadline and the other taught me I hate arguing on Tuesdays. Clubs are where the CV actually comes from — every internship interview I've had asked about the newsletter, none asked about my CGPA.",
+      "Advice I wish someone had given me in first year: join exactly one club, not four. I joined the debate society and the newsletter, and one of them taught me to write under deadline and the other taught me I hate arguing on Tuesdays.\n\nClubs are where the CV actually comes from — every internship interview I've had asked about the newsletter, none asked about my CGPA.",
     timeAgo: "18h",
     likes: 231,
     reposts: 52,
@@ -582,7 +583,7 @@ export const POSTS: Post[] = [
     author: "",
     college: "tri-chandra-campus",
     content:
-      "Paying the 'brand' fee for a management degree, an honest account: the placement cell forwarded my CV to the same three companies everyone uses. What got me the job was the internship I arranged myself in year two, from a lead I found at a Kathmandu meetup. If you're paying 10 lakh plus, budget another 40 thousand for your own courses and travel — the college will not do that part, no matter what the brochure's placement statistics imply.",
+      "Paying the 'brand' fee for a management degree, an honest account: the placement cell forwarded my CV to the same three companies everyone uses. What got me the job was the internship I arranged myself in year two, from a lead I found at a Kathmandu meetup.\n\nIf you're paying 10 lakh plus, budget another 40 thousand for your own courses and travel — the college will not do that part, no matter what the brochure's placement statistics imply.",
     timeAgo: "2d",
     likes: 402,
     reposts: 118,
@@ -607,7 +608,7 @@ export const POSTS: Post[] = [
     author: "sneha",
     college: "st-xaviers-college",
     content:
-      "Unsung survival skill: from day one, scan every form, receipt and marksheet into a Drive folder. My friend lost a semester because a form vanished in the office and she had no copy. Result delays, lost receipts, 'submit it again' — the system will eat your paperwork. Keep your own copies of everything.",
+      "Unsung survival skill: from day one, scan every form, receipt and marksheet into a Drive folder. My friend lost a semester because a form vanished in the office and she had no copy.\n\nResult delays, lost receipts, 'submit it again' — the system will eat your paperwork.\n\nKeep your own copies of everything.",
     timeAgo: "22h",
     likes: 317,
     reposts: 96,
@@ -851,6 +852,7 @@ export const REPLIES: Reply[] = [
 export const EVENTS: CampusEvent[] = [
   {
     id: "e1",
+    year: 2026,
     title: "KU Hackathon",
     college: "kathmandu-university",
     weekday: "Wed",
@@ -863,6 +865,7 @@ export const EVENTS: CampusEvent[] = [
   },
   {
     id: "e2",
+    year: 2026,
     title: "Tech Meetup",
     college: "pulchowk-campus",
     weekday: "Sun",
@@ -875,6 +878,7 @@ export const EVENTS: CampusEvent[] = [
   },
   {
     id: "e3",
+    year: 2026,
     title: "Freshers' Night",
     college: "st-xaviers-college",
     weekday: "Thu",
@@ -887,6 +891,7 @@ export const EVENTS: CampusEvent[] = [
   },
   {
     id: "e4",
+    year: 2026,
     title: "Inter-College Football Final",
     college: "tri-chandra-campus",
     weekday: "Mon",
@@ -899,6 +904,7 @@ export const EVENTS: CampusEvent[] = [
   },
   {
     id: "e5",
+    year: 2026,
     title: "Portfolio Review — Architecture Studio",
     college: "nepal-engineering-college",
     weekday: "Thu",
@@ -911,6 +917,7 @@ export const EVENTS: CampusEvent[] = [
   },
   {
     id: "e6",
+    year: 2026,
     title: "Agri Science Fair",
     college: "iaas-rampur",
     weekday: "Mon",
@@ -959,9 +966,10 @@ export interface FeedPost {
   anonymous?: boolean;
   flair?: Flair;
   tags?: string[];
-  /** Id + title of the campus event this post announces, when it has one. */
+  /** Id + title + short date of the campus event this post announces. */
   eventId?: string;
   eventTitle?: string;
+  eventDate?: string;
 }
 
 export interface FeedReply {
@@ -1004,6 +1012,12 @@ export function resolvePost(post: Post): FeedPost {
     eventId: post.eventId,
     eventTitle: post.eventId
       ? EVENTS.find((event) => event.id === post.eventId)?.title
+      : undefined,
+    eventDate: post.eventId
+      ? (() => {
+          const event = EVENTS.find((e) => e.id === post.eventId);
+          return event ? `${event.month} ${event.day}` : undefined;
+        })()
       : undefined,
   };
 }

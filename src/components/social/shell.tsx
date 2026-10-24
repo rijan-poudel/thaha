@@ -27,6 +27,7 @@ import { PersonAvatar } from "./avatar";
 import { ThemeSync, ThemeToggle } from "./theme";
 import { useSocial } from "./store";
 import { ComposeModal } from "./compose";
+import { Onboarding } from "./onboarding";
 import { PanelMenu } from "./menu";
 import {
   PANEL_TYPES,
@@ -497,6 +498,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       <ComposeModal />
+      <Onboarding />
       <ToastStack />
       <ThemeSync />
     </div>

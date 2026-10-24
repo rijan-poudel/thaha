@@ -297,7 +297,7 @@ export function PostItem({ post, index = 0 }: { post: FeedPost; index?: number }
 
           {post.eventTitle && post.eventId && (
             <Link href={`/events#${post.eventId}`} className="eventLink">
-              <CalendarDays size={14} /> Upcoming: {post.eventTitle}
+              <CalendarDays size={14} /> {post.eventTitle} · {post.eventDate}
             </Link>
           )}
 

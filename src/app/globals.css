@@ -519,7 +519,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .postText { background-position: 0 calc(100% - 5px); }
 .postText:hover, .briefingThread:hover, .textLink:hover, .eventLink:hover { background-size: 100% 1px; }
 
-.postText { text-align: left; display: block; width: 100%; padding: 8px 0 6px; font-size: var(--text-body); line-height: 1.4; color: var(--text); }
+.postText { text-align: left; display: block; width: 100%; padding: 8px 0 6px; font-size: var(--text-body); line-height: 1.4; color: var(--text); white-space: pre-line; }
 .unverified { color: var(--text-2); font-size: var(--text-caption); border: 1px dashed var(--line); border-radius: 999px; padding: 2px 8px; }
 
 .actions { display: flex; align-items: center; gap: 18px; padding-top: 6px; }
@@ -712,6 +712,14 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .eventRowTitle { font-weight: 600; }
 .eventRowMeta { color: var(--muted); font-size: var(--text-body-sm); margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
 .eventRowDesc { color: var(--text-2); font-size: var(--text-body-sm); margin-top: 2px; line-height: 1.4; }
+/* The one calendar integration that needs no account on our side. */
+.calLink { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: var(--text-caption); font-weight: 600; margin-top: 6px; border-radius: 6px; transition: color var(--motion-fast); }
+.calLink:hover { color: var(--text); }
+/* Events that already happened: retired, not deleted — the archive is
+   proof the campus is real. */
+.eventRow.past { opacity: 0.55; }
+.eventRow.past .eventDate strong { transform: none; }
+.eventDone { color: var(--muted); font-size: var(--text-caption); font-weight: 600; white-space: nowrap; }
 .eventLink { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); font-size: var(--text-body-sm); padding: 2px 0 4px; }
 
 .emptyPanel { padding: 30px 18px; display: grid; place-items: center; text-align: center; gap: 6px; color: var(--text-2); border: 1px dashed var(--line); border-radius: var(--radius-media); }
@@ -768,6 +776,38 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .anonToggle.on { color: var(--blue); border-color: var(--blue); }
 .anonNote { margin: 0 0 10px; color: var(--muted); font-size: var(--text-caption); line-height: 1.4; }
 
+/* First-run onboarding — one question, a grid of campuses, zero forms.
+   Same modal language as the composer, slightly narrower. */
+.onboard {
+  width: min(100%, 520px); max-height: 86vh; overflow: auto;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-cards); box-shadow: var(--shadow-pop);
+}
+.onboardHead { position: relative; padding: 24px 24px 0; }
+.onboardKicker { color: var(--muted); font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.onboardTitle { font-size: 21px; line-height: 1.35; font-weight: 700; letter-spacing: -0.01em; margin: 6px 0 0; }
+.onboardSub { color: var(--text-2); font-size: var(--text-body-sm); line-height: 1.45; margin: 8px 0 0; max-width: 42ch; }
+.onboardClose { position: absolute; top: 16px; right: 12px; }
+.onboardGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 18px 24px 4px; }
+.onboardTile {
+  position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+  text-align: left; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: var(--radius-media); transition: border-color var(--motion-fast), background var(--motion-fast);
+}
+.onboardTile:hover { background: var(--well); }
+.onboardTile .collegeLogo { width: 34px; height: 34px; font-size: 12px; grid-row: span 2; }
+.onboardTileName { font-weight: 600; font-size: var(--text-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.onboardTileCity { color: var(--muted); font-size: var(--text-caption); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.onboardTile.picked { border-color: var(--color-ink); box-shadow: inset 0 0 0 0.5px var(--color-ink); }
+.onboardTick {
+  position: absolute; top: -6px; right: -6px; width: 20px; height: 20px;
+  display: grid; place-items: center; border-radius: 999px;
+  background: var(--color-ink); color: var(--color-paper);
+}
+.onboardFoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 24px 20px; }
+@media (max-width: 480px) { .onboardGrid { grid-template-columns: 1fr; } }
+
 .threadModal { max-height: 82vh; overflow: auto; }
 .threadOriginal { position: relative; padding: 20px; border-bottom: 1px solid var(--line); }
 /* The Threads signature: a hairline drops from the author's avatar and
@@ -783,7 +823,7 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .threadAuthor div { display: flex; flex-direction: column; gap: 2px; }
 .threadAuthor span { color: var(--muted); font-size: var(--text-caption); }
 .threadCollege { color: var(--muted); font-size: var(--text-body-sm); margin: 10px 0 7px; }
-.threadOriginal p { font-size: 17px; line-height: 1.5; margin: 0 0 10px; }
+.threadOriginal p { font-size: 17px; line-height: 1.5; margin: 0 0 10px; white-space: pre-line; }
 .replyComposer { display: grid; grid-template-columns: 40px minmax(0, 1fr) 34px; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); align-items: center; }
 .composerInputCol { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .replyTargetChip { display: inline-flex; align-items: center; gap: 8px; width: fit-content; color: var(--text-2); font-size: var(--text-caption); background: var(--well); border-radius: 999px; padding: 3px 6px 3px 10px; }
@@ -799,6 +839,9 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .sampleReplies > div::after { content: ""; position: absolute; left: 40px; right: 0; bottom: 0; height: 1px; background: var(--hairline); }
 .sampleReplies > div:last-child::after { display: none; }
 .sampleReplies > .threadEmpty::after { display: none; }
+/* A reply that answers another reply steps right, so the tree reads
+   even in a flat list. */
+.sampleReplies > .replyIsChild { padding-left: 40px; }
 .replyContext { color: var(--muted); font-size: 12px; margin-left: 6px; }
 .replyActions { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
 .replyLikeBtn { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: var(--text-caption); font-weight: 600; padding: 3px 5px; border-radius: 6px; transition: color var(--motion-fast); }

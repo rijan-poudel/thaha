@@ -43,6 +43,17 @@ export interface StoredReply {
   content: string;
 }
 
+/** A scheduled piece of campus response to something this browser posted.
+ * `pending` entries fire at `at`; landed ones have already become replies
+ * (authored by the ORIGINAL voice — unlike StoredReply, which is always
+ * rebuilt as ME, these carry their author with them). */
+export interface StoredEngagement {
+  at: number;
+  postId: string;
+  author: string;
+  content: string;
+}
+
 export interface PersistedSocial {
   v: 1;
   posts: StoredPost[];
@@ -54,6 +65,8 @@ export interface PersistedSocial {
   interested: string[];
   reposted: string[];
   reported: string[];
+  pending: StoredEngagement[];
+  landed: StoredEngagement[];
 }
 
 const KEY = "thaha:social:v1";
@@ -72,6 +85,8 @@ export function emptyPersistedSocial(): PersistedSocial {
     interested: ["e2", "e4"],
     reposted: [],
     reported: [],
+    pending: [],
+    landed: [],
   };
 }
 
@@ -109,6 +124,16 @@ function parse(raw: string | null): PersistedSocial | null {
         typeof r.content === "string"
       );
     };
+    const engagement = (item: unknown): item is StoredEngagement => {
+      if (typeof item !== "object" || item === null) return false;
+      const e = item as Record<string, unknown>;
+      return (
+        typeof e.at === "number" &&
+        typeof e.postId === "string" &&
+        typeof e.author === "string" &&
+        typeof e.content === "string"
+      );
+    };
     if (!Array.isArray(blob.posts) || !blob.posts.every(post)) return null;
     if (!Array.isArray(blob.replies) || !blob.replies.every(reply)) return null;
     return {
@@ -122,6 +147,8 @@ function parse(raw: string | null): PersistedSocial | null {
       interested: (blob.interested ?? []) as string[],
       reposted: (blob.reposted ?? []) as string[],
       reported: (blob.reported ?? []) as string[],
+      pending: (Array.isArray(blob.pending) ? blob.pending : []).filter(engagement),
+      landed: (Array.isArray(blob.landed) ? blob.landed : []).filter(engagement),
     };
   } catch {
     return null;
@@ -191,13 +218,16 @@ export function resetPersistedSocial(): void {
 }
 
 /** Remove one composed post — and everything that only existed relative
- * to it: its replies and its interaction refs. Seed posts can't match
- * (their ids don't carry the up prefix), so seed content is untouchable. */
+ * to it: its replies, its scheduled/landed campus responses, and its
+ * interaction refs. Seed posts can't match (their ids don't carry the up
+ * prefix), so seed content is untouchable. */
 export function deletePersistedPost(id: string): void {
   updatePersistedSocial((prev) => ({
     ...prev,
     posts: prev.posts.filter((post) => `up${post.at}` !== id),
     replies: prev.replies.filter((reply) => reply.postId !== id),
+    pending: prev.pending.filter((item) => item.postId !== id),
+    landed: prev.landed.filter((item) => item.postId !== id),
     likedPosts: prev.likedPosts.filter((liked) => liked !== id),
     savedPosts: prev.savedPosts.filter((saved) => saved !== id),
     reposted: prev.reposted.filter((reposted) => reposted !== id),
@@ -261,6 +291,19 @@ export function storedToReply(stored: StoredReply): Reply {
     parent: stored.parent,
     content: stored.content,
     timeAgo: relativeTime(stored.at),
+    likes: 0,
+  };
+}
+
+/** A campus voice's reply keeps its author — id namespace `oe` so it can
+ * never collide with this persona's `ur` replies or seed `r` ids. */
+export function engagementToReply(engagement: StoredEngagement): Reply {
+  return {
+    id: `oe${engagement.at}`,
+    postId: engagement.postId,
+    author: engagement.author,
+    content: engagement.content,
+    timeAgo: relativeTime(engagement.at),
     likes: 0,
   };
 }
