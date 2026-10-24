@@ -18,6 +18,7 @@ import {
   SavedReviews,
   SearchResultsList,
   TrendList,
+  AllCollegesLink,
   useSiteSearch,
 } from "./screens";
 import { rememberSearch } from "./search-history";
@@ -66,6 +67,9 @@ function SearchPanelContent({ onClose }: { onClose: () => void }) {
             }}
             placeholder="Search Campus Nepal"
             aria-label="Search colleges, people, reviews"
+            // The shell's "/" shortcut focuses whatever carries this
+            // attribute — a pinned search panel counts as much as /explore.
+            data-search-input=""
           />
           <AnimatePresence initial={false}>
             {query && (
@@ -100,6 +104,7 @@ function SearchPanelContent({ onClose }: { onClose: () => void }) {
                 {COLLEGES.slice(0, 6).map((college) => (
                   <CollegeSuggestionRow key={college.slug} college={college} />
                 ))}
+                <AllCollegesLink />
               </div>
             </div>
           )}
@@ -111,10 +116,16 @@ function SearchPanelContent({ onClose }: { onClose: () => void }) {
 
 /** Activity — the trail this browser actually left: replies you wrote,
  * reviews you saved, campuses you follow. Real store data, not a simulated
- * notification feed; a fresh visitor gets the honest empty state. */
+ * notification feed; replies count only when this persona authored them —
+ * the seed catalog's other voices stay out. A fresh visitor who hasn't
+ * replied to anything gets the honest empty state. */
 export function ActivityScreen() {
   const { posts, replies, savedPosts, following } = useSocial();
 
+  const myReplies = useMemo(
+    () => replies.filter((reply) => reply.author === ME),
+    [replies],
+  );
   const saved = useMemo(
     () => posts.filter((post) => savedPosts.has(post.id)).map(resolvePost),
     [posts, savedPosts],
@@ -124,7 +135,7 @@ export function ActivityScreen() {
     [following],
   );
 
-  if (replies.length === 0 && saved.length === 0 && followedColleges.length === 0) {
+  if (myReplies.length === 0 && saved.length === 0 && followedColleges.length === 0) {
     return (
       <section className="feedSurface">
         <div className="padAll">
@@ -142,10 +153,10 @@ export function ActivityScreen() {
 
   return (
     <section className="feedSurface">
-      {replies.length > 0 && (
+      {myReplies.length > 0 && (
         <div className="exploreSection">
           <div className="exploreTitle padTitle">Your replies</div>
-          {replies.map((reply) => {
+          {myReplies.map((reply) => {
             const parent = posts.find((post) => post.id === reply.postId);
             if (!parent) return null;
             const on = parent.author === ME ? "your post" : resolvePost(parent).name;

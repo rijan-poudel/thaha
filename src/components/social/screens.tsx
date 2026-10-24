@@ -101,6 +101,16 @@ export function CollegeSuggestionRow({ college }: { college: College }) {
   );
 }
 
+/** The browse sections cap the directory at a handful of rows; this row
+ * hands the rest of the catalog over to /colleges. */
+export function AllCollegesLink() {
+  return (
+    <Link href="/colleges" className="allCollegesLink">
+      Browse all {COLLEGES.length} colleges
+    </Link>
+  );
+}
+
 /** Trending hashtags — tapping one slices the home feed to that tag. */
 export function TrendList({ trends }: { trends: Trend[] }) {
   const { setActiveTag } = useSocial();
@@ -347,6 +357,7 @@ export function ExploreScreen() {
             {COLLEGES.slice(0, 6).map((college) => (
               <CollegeSuggestionRow key={college.slug} college={college} />
             ))}
+            <AllCollegesLink />
           </div>
         </div>
       )}

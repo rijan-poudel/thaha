@@ -141,6 +141,8 @@ export function ThreadView({ post }: { post: FeedPost }) {
               // transliteration keyboards confirm with Enter).
               if (e.key === "Enter" && !e.nativeEvent.isComposing) sendReply();
             }}
+            // Same ceiling as the composer — a reply is a post, just smaller.
+            maxLength={500}
             placeholder={
               replyTarget
                 ? `Reply to @${replyTarget.handle} — add what you know…`

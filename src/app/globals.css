@@ -617,6 +617,13 @@ svg.avatar, svg.avatarSmall, svg.miniAvatar, svg.profileAvatar { display: block;
 .collegeCopy strong { font-weight: 600; font-size: var(--text-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .collegeCopy span { color: var(--muted); font-size: var(--text-body-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .collegeCopy:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+/* The handoff row under a capped directory slice — quiet, but a real link. */
+.allCollegesLink {
+  display: inline-block; margin: 6px 0 2px 48px;
+  color: var(--muted); font-size: var(--text-body-sm); font-weight: 600;
+  transition: color var(--motion-fast);
+}
+.allCollegesLink:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .trendItem { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 8px 6px; border-radius: var(--radius-media); transition: background var(--motion-fast), transform var(--motion-base) var(--ease-out); }
 .trendItem:hover { background: var(--well); transform: translateX(2px); }
 /* Editorial rank, not a hashtag — a quiet zero-padded numeral, tabular so

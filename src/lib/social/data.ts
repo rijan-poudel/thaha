@@ -530,6 +530,7 @@ export const POSTS: Post[] = [
     likes: 198,
     reposts: 33,
     flair: "Campus Life",
+    tags: ["HostelLife"],
   },
   {
     id: "p14",
@@ -1029,8 +1030,6 @@ export const postsForCollege = (slug: string) =>
   FEED_POSTS.filter((p) => p.collegeSlug === slug);
 export const postsByAuthor = (username: string) =>
   POSTS.filter((p) => p.author === username).map(resolvePost);
-export const repliesFor = (postId: string) =>
-  REPLIES.filter((r) => r.postId === postId).map(resolveReply);
 
 /* ------------------------------------------------------------------ */
 /* College briefing — the answer layer over the campus's own posts     */
@@ -1067,8 +1066,6 @@ export interface BriefingItem {
   authorName: string;
   /** Engagement line, e.g. "356 likes · 78 reposts · 2 replies". */
   engagement: string;
-  /** The shape of the conversation, e.g. "2 reviews · 1 warning". */
-  spread: string;
   /** How many posts the answer is drawn from. */
   total: number;
 }
@@ -1097,15 +1094,6 @@ function verdictSentence(content: string, pattern: RegExp, max = 170): string {
  * sentence drawn from the loudest post. No tags in the UI — this is a
  * doorway into threads, not a filter.
  */
-/** Flair names that pluralize honestly (never "campus lifes"). */
-const FLAIR_PLURALS: Record<string, string> = {
-  review: "reviews",
-  warning: "warnings",
-  question: "questions",
-  advice: "advice",
-  "campus life": "campus-life posts",
-};
-
 export function collegeBriefing(slug: string): BriefingItem[] {
   const posts = POSTS.filter((p) => p.college === slug);
   const clusters = TOPIC_DEFS.map((def) => {
@@ -1136,21 +1124,6 @@ export function collegeBriefing(slug: string): BriefingItem[] {
     used.add(top.id);
     const resolved = resolvePost(top);
     const replies = replyCount(top.id);
-    const flairCounts = new Map<string, number>();
-    for (const p of matched) {
-      if (p.flair) {
-        const key = p.flair.toLowerCase();
-        flairCounts.set(key, (flairCounts.get(key) ?? 0) + 1);
-      }
-    }
-    const spread = [...flairCounts.entries()]
-      .slice(0, 3)
-      .map(([flair, count]) =>
-        count === 1
-          ? `1 ${flair}`
-          : `${count} ${FLAIR_PLURALS[flair] ?? flair}`,
-      )
-      .join(" · ");
     return {
       id: def.id,
       question: THEME_QUESTIONS[def.id] ?? def.label,
@@ -1158,7 +1131,6 @@ export function collegeBriefing(slug: string): BriefingItem[] {
       postId: top.id,
       authorName: resolved.name,
       engagement: `${formatCount(top.likes)} likes · ${formatCount(top.reposts)} reposts · ${replies} ${replies === 1 ? "reply" : "replies"}`,
-      spread,
       total: matched.length,
     };
   });
@@ -1171,25 +1143,6 @@ export function collegeBriefing(slug: string): BriefingItem[] {
 export const collegeBySlug = (slug: string) => COLLEGES.find((c) => c.slug === slug);
 export const studentByUsername = (username: string) =>
   STUDENTS.find((s) => s.username === username);
-
-export const CITIES = [
-  "Kathmandu",
-  "Lalitpur",
-  "Bhaktapur",
-  "Pokhara",
-  "Biratnagar",
-  "Dharan",
-  "Chitwan",
-  "Other",
-];
-
-export const UNIVERSITIES = [
-  "Tribhuvan University",
-  "Kathmandu University",
-  "Pokhara University",
-  "Purbanchal University",
-  "Other",
-];
 
 export function formatCount(n: number): string {
   if (n >= 1000) {

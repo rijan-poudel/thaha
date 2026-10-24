@@ -221,7 +221,15 @@ export function ComposeModal() {
                   >
                     {draft.length}/{MAX_LENGTH}
                   </span>
-                  <button className="postButton" disabled={!canPost} onClick={post}>
+                  {/* ⌘/Ctrl+Enter posts (see the textarea's onKeyDown).
+                      The footer has no room for a visible hint, so the
+                      button carries it on hover. */}
+                  <button
+                    className="postButton"
+                    disabled={!canPost}
+                    onClick={post}
+                    title="⌘/Ctrl+Enter also posts"
+                  >
                     Post
                   </button>
                 </div>

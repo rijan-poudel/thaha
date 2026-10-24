@@ -21,7 +21,6 @@ import {
 import { CountUp, LikeWrap, SPRING } from "./motion";
 import { PersonAvatar } from "./avatar";
 import { useSocial } from "./store";
-import { ME } from "@/lib/social/data";
 import type { FeedPost } from "@/lib/social/data";
 import Link from "next/link";
 
@@ -194,9 +193,11 @@ export function PostItem({ post, index = 0 }: { post: FeedPost; index?: number }
   };
 
   // Only posts composed in this browser can be deleted (seed content is
-  // the catalog, not the user's). Two-step inside the menu: the first
-  // click asks, the second does it.
-  const deletable = post.id.startsWith("up") && post.handle === ME;
+  // the catalog, not the user's — seed ids never carry the up prefix).
+  // Anonymous ones count too: they were still composed here, the ghost
+  // only hides the name. Two-step inside the menu: the first click asks,
+  // the second does it.
+  const deletable = post.id.startsWith("up");
   const onDelete = () => {
     setMenuOpen(false);
     setConfirmingDelete(false);

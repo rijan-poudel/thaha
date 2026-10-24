@@ -153,8 +153,20 @@ export function HomeFeed({ colleges }: { colleges: College[] }) {
       <div className="postsList">
         {filteredPosts.length === 0 ? (
           <div className="emptyState">
-            <strong>No conversations found</strong>
-            <span>Try another filter — or write the post that&apos;s missing.</span>
+            {activeTag ? (
+              <>
+                <strong>Nothing under #{activeTag} yet</strong>
+                <span>
+                  The campus hasn&apos;t weighed in on this one — your post
+                  could start it.
+                </span>
+              </>
+            ) : (
+              <>
+                <strong>No conversations found</strong>
+                <span>Try another filter — or write the post that&apos;s missing.</span>
+              </>
+            )}
           </div>
         ) : (
           filteredPosts.map((post, i) => (
