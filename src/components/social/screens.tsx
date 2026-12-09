@@ -92,9 +92,6 @@ export function CollegeSuggestionRow({ college }: { college: College }) {
         <span>
           {college.city} · {college.university}
         </span>
-        <span>
-          {formatCount(college.members)} students · {formatCount(college.active)} active
-        </span>
       </Link>
       <JoinToggle slug={college.slug} />
     </div>
@@ -410,9 +407,7 @@ export function CollegeHero({
         </div>
         <p className="collegeHeroAbout">{college.about}</p>
         <p className="collegeHeroFacts">
-          <CountUp value={college.members} format={formatCount} /> students ·{" "}
-          <CountUp value={college.active} format={formatCount} /> active now ·{" "}
-          {count} {count === 1 ? "review" : "reviews"} &amp; posts
+          {count} {count === 1 ? "post" : "posts"} in this demo
         </p>
       </div>
     </div>

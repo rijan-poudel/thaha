@@ -3,9 +3,9 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { siteUrl } from "@/lib/site";
 
-const TITLE = "Campus Nepal — the campus is online.";
+const TITLE = "Campus Nepal — Portfolio demo";
 const DESCRIPTION =
-  "Reviews and advice from Nepali college students — what to do, what to avoid, and why. The campus is online.";
+  "A college discovery prototype for Nepal. Posts, reviews, counts and events are fictional examples.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

@@ -21,7 +21,7 @@ export async function generateMetadata({
   if (!college) return {};
   return {
     title: college.name,
-    description: college.about,
+    description: `Portfolio demo for ${college.name} with fictional sample posts and reviews.`,
   };
 }
 

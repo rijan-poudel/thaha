@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Campus Nepal — the campus is online.";
+export const alt = "Campus Nepal — Portfolio demo";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -31,7 +31,7 @@ export default function Image() {
           Campus Nepal
         </div>
         <div style={{ display: "flex", fontSize: 30, color: "#969696" }}>
-          The campus is online.
+          Portfolio demo · Fictional sample data
         </div>
       </div>
     ),

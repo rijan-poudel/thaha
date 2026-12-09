@@ -11,8 +11,8 @@ export async function generateMetadata({
   const post = feedPostById(id);
   if (!post) return { title: "Thread" };
   return {
-    title: post.text.length > 48 ? `${post.text.slice(0, 48)}…` : post.text,
-    description: `${post.name} on ${post.collegeName} · Campus Nepal`,
+    title: "Sample thread",
+    description: `Fictional sample thread for ${post.collegeName} in the Campus Nepal portfolio demo.`,
   };
 }
 

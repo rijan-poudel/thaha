@@ -318,6 +318,16 @@ h1, h2, h3, p { margin: 0; }
   transition: background-color var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out);
 }
 
+.demoNotice {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--well);
+  color: var(--text-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.demoNotice strong { color: var(--text); }
+
 /* Per-route content entrance — a remount (keyed by pathname) replays it.
    CSS, not framer: pages must be visible even if JS frames stall. */
 .pageFade { animation: pageFadeIn var(--motion-base) var(--ease-out) backwards; }
