@@ -4,7 +4,6 @@ import { COLLEGES } from "@/lib/social/data";
 
 export const metadata: Metadata = {
   title: "Colleges",
-  description: "Every campus community on Campus Nepal — join the ones you live in.",
 };
 
 export default function CollegesPage() {

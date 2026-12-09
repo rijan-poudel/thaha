@@ -4,7 +4,6 @@ import { EVENTS } from "@/lib/social/data";
 
 export const metadata: Metadata = {
   title: "Events",
-  description: "Hackathons, meetups, freshers' nights and finals across Nepal's campuses.",
 };
 
 export default function EventsPage() {

@@ -433,6 +433,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <h1 className="panelTitle">{title}</h1>
           </header>
           <div className="panelBody">
+            <aside className="demoNotice" aria-label="About this demo">
+              <strong>Portfolio demo.</strong>{" "}
+              Sample posts, reviews, counts and events are fictional, not facts
+              about the colleges shown.
+            </aside>
             {/* Keyed by pathname so the CSS entrance replays per route —
                 content visibility never depends on JS frames. */}
             <div className="pageFade" key={pathname}>

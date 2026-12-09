@@ -17,7 +17,7 @@ export async function generateMetadata({
   if (!student) return { title: "Profile" };
   return {
     title: `${student.name} (@${student.username})`,
-    description: student.bio,
+    description: "Fictional sample profile in the Campus Nepal portfolio demo.",
   };
 }
 
